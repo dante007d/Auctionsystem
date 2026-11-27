@@ -1,0 +1,10 @@
+{
+  "app": "Topic Auction",
+  "author": "Dante",
+  "algorithm": "ECDSA-P256-SHA256-IEEE-P1363",
+  "fingerprint": "7812-CE4C-D9C7-49B2",
+  "sha256Hex": "4e0fb6c835e03da87aa75df8e68b87ca58d2093ed2c9cd35fa3a6c9ae83aa0e2",
+  "signatureB64": "LOjPI/u/7z1pW3oEX8wZzghSs/fxKO9rizvenbTiVwGZCj+YUUzIhph1kjOt8TPhm6LYN0vZrD3FvY6nj44WUA==",
+  "publicKeySpkiB64": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEwldf3ISaowtPH/+l1iSda220S4i76ooCd7ZKDlkzGtH1xwhm3YVpyCwJ5834vXMAkccPZ1+fF4Qul45LXpUuLQ==",
+  "builtAt": "2026-11-27T22:45:45.538Z"
+}

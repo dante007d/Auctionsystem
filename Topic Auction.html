@@ -1,0 +1,3625 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="author" content="Dante">
+<meta name="copyright" content="Built by Dante">
+<meta name="signature-fingerprint" content="7812-CE4C-D9C7-49B2">
+<title>Topic Auction — 45 Projects · Built by Dante</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --panel: #f6f6f6;
+    --panel-2: #ececec;
+    --line: #dcdcdc;
+    --line-strong: #8c8c8c;
+    --fg: #050505;
+    --fg-2: #4a4a4a;
+    --fg-3: #6b6b6b;
+    --inv-bg: #050505;
+    --inv-fg: #ffffff;
+    --easy: #09734d;
+    --easy-bg: #eaf8f1;
+    --mid: #9a5a00;
+    --mid-bg: #fdf5ea;
+    --high: #b81d2c;
+    --high-bg: #fdeeee;
+    --gold: #b37400;
+    --display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+    --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  [hidden]:not([hidden="until-found" i]) { display: none !important; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; border-radius: 0; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .mono { font-family: var(--mono); }
+  .num { font-variant-numeric: tabular-nums; }
+  .label { font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-3); }
+
+  /* Sticky Top Bar (DSA Ledger Instrument Bar) */
+  .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .bar-in { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px clamp(16px, 3vw, 32px); max-width: 1480px; margin: 0 auto; }
+  .mark { font-family: var(--display); font-weight: 700; font-size: 16px; letter-spacing: .24em; text-transform: uppercase; white-space: nowrap; }
+  .mark span { color: var(--fg-3); font-weight: 400; }
+  .bar-r { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--fg-2); flex-wrap: wrap; justify-content: flex-end; }
+  .btn {
+    background: transparent; border: 1px solid var(--line-strong); font-family: var(--mono); font-size: 11px;
+    letter-spacing: .08em; text-transform: uppercase; padding: 6px 12px; cursor: pointer; border-radius: 0; color: var(--fg);
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease; white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { background: var(--inv-bg); color: var(--inv-fg); border-color: var(--inv-bg); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn.primary { background: var(--inv-bg); color: var(--inv-fg); border-color: var(--inv-bg); font-weight: 600; }
+  .btn.primary:hover:not(:disabled) { background: #262626; border-color: #262626; color: #fff; }
+  .btn.danger { border-color: var(--high); color: var(--high); }
+  .btn.danger:hover:not(:disabled) { background: var(--high); color: #fff; border-color: var(--high); }
+  .btn.armed { background: var(--high); color: #fff; border-color: var(--high); font-weight: 600; }
+
+  .wrap { max-width: 1480px; margin: 0 auto; padding-inline: clamp(16px, 3vw, 32px); padding-bottom: 72px; }
+
+  /* Hero Banner */
+  .hero { padding-block: 28px 18px; display: grid; gap: 10px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+  .hero h1 { font-family: var(--display); font-weight: 700; font-size: clamp(38px, 6.5vw, 76px); line-height: .94; letter-spacing: .01em; text-transform: uppercase; margin: 0; }
+  .lead { margin: 0; max-width: 75ch; color: var(--fg-2); font-size: 14px; }
+  .strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); border: 1px solid var(--line); margin-top: 10px; background: var(--panel); }
+  .cell { padding: 10px 14px; border-left: 1px solid var(--line); min-width: 0; }
+  .cell:first-child { border-left: 0; }
+  .cell b { display: block; font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1.1; letter-spacing: .02em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  @media (max-width: 600px) { .cell { border-left: 0; border-top: 1px solid var(--line); } .cell:first-child { border-top: 0; } }
+
+  /* Mode / View Bar */
+  .mode-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
+    padding: 10px 14px; border: 1px solid var(--line); background: var(--panel); margin-bottom: 22px;
+  }
+  .mode-bar-left { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px; }
+  .seg { display: inline-flex; border: 1px solid var(--line-strong); }
+  .seg button { border: 0; background: transparent; padding: 5px 11px; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--fg-2); }
+  .seg button[aria-pressed="true"] { background: var(--inv-bg); color: var(--inv-fg); font-weight: 600; }
+
+  /* Main 2-column layout */
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; align-items: start; }
+  @media (min-width: 1060px) { .layout { grid-template-columns: minmax(0, 1fr) 390px; } }
+  .left { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+
+  /* Board Columns (Easy / Mid / High) */
+  .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-bottom: 12px; }
+  @media (min-width: 760px) { .tabs { display: none; } }
+  .tab {
+    text-align: left; padding: 10px 12px; border: 1px solid var(--line); background: var(--panel);
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .tab[aria-selected="true"] { background: var(--bg); border-color: var(--fg); box-shadow: inset 0 -3px 0 var(--fg); }
+  .lv-easy { --lv: var(--easy); --lv-bg: var(--easy-bg); }
+  .lv-mid  { --lv: var(--mid);  --lv-bg: var(--mid-bg); }
+  .lv-high { --lv: var(--high); --lv-bg: var(--high-bg); }
+
+  .tab-name { font-family: var(--display); font-size: 20px; font-weight: 700; text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
+  .tab-name i { width: 8px; height: 8px; background: var(--lv, var(--fg)); display: inline-block; }
+  .tab-meta { font-family: var(--mono); font-size: 10.5px; color: var(--fg-2); }
+
+  .board { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 760px) { .board { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .col { display: none; flex-direction: column; gap: 0; min-width: 0; }
+  .col.is-active { display: flex; }
+  @media (min-width: 760px) { .col { display: flex; } }
+
+  .col-head {
+    border-top: 3px solid var(--lv, var(--fg)); padding: 12px 14px; background: var(--panel); border-left: 1px solid var(--line);
+    border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px;
+  }
+  .col-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .col-title h2 { font-family: var(--display); font-size: 32px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; margin: 0; color: var(--lv, var(--fg)); }
+  .badge-pill, .pill { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; border: 1px solid var(--line-strong); padding: 3px 8px; white-space: nowrap; }
+  .badge-live, .pill[data-live="1"] { background: var(--inv-bg); color: var(--inv-fg); border-color: var(--inv-bg); font-weight: 600; }
+  .badge-closed { background: var(--bg); color: var(--fg-3); border-color: var(--line); }
+  .col-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-family: var(--mono); font-size: 11px; color: var(--fg-2); }
+  .pips { display: inline-flex; gap: 3px; align-items: center; }
+  .pip { width: 9px; height: 9px; border: 1.5px solid var(--lv, var(--fg)); background: transparent; display: inline-block; }
+  .pip.on { background: var(--lv, var(--fg)); }
+  .vp-track { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 2px; }
+  .vp-pip { font-family: var(--mono); font-size: 10px; border: 1px solid var(--line); padding: 1px 5px; background: var(--bg); color: var(--fg-2); font-variant-numeric: tabular-nums; }
+  .vp-pip.done { opacity: 0.4; text-decoration: line-through; }
+
+  .col-lots { display: flex; flex-direction: column; border: 1px solid var(--line); border-top: 0; background: var(--bg); }
+  .lot {
+    display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; grid-template-areas: "no name price" "no foot price";
+    gap: 2px 10px; align-items: start; padding: 9px 10px; border: 0; border-bottom: 1px solid var(--line); text-align: left; background: var(--bg); width: 100%;
+  }
+  .lot:last-child { border-bottom: 0; }
+  .lot:hover { background: var(--panel); }
+  .lot[aria-pressed="true"] { background: var(--panel-2); box-shadow: inset 3px 0 0 var(--lv, var(--fg)); }
+  .lot.sold { background: var(--panel); }
+  .lot.passed { border-left: 3px dashed var(--line-strong); opacity: 0.78; }
+  .lot.closed { opacity: 0.48; background: var(--panel); }
+  .lot.sealed { background: var(--panel); border-left: 2px dashed var(--line-strong); }
+  .lot-no { grid-area: no; font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--lv, var(--fg-3)); padding-top: 2px; }
+  .lot-name { grid-area: name; font-weight: 500; font-size: 13.5px; line-height: 1.3; overflow-wrap: anywhere; color: var(--fg); }
+  .lot.sealed .lot-name { color: var(--fg-3); font-style: italic; }
+  .lot-price { grid-area: price; text-align: right; display: flex; flex-direction: column; align-items: flex-end; }
+  .price-num { font-family: var(--display); font-size: 26px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  .price-label { font-family: var(--mono); font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--fg-3); margin-top: 2px; }
+  .lot-foot { grid-area: foot; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 11.5px; color: var(--fg-3); margin-top: 2px; }
+  .vp-tag { font-family: var(--mono); font-size: 10px; font-weight: 600; padding: 1px 6px; border: 1px solid var(--line-strong); color: var(--fg); background: var(--bg); font-variant-numeric: tabular-nums; }
+  .sold-by { font-family: var(--mono); color: var(--fg); font-weight: 600; }
+
+  /* Bidding Desk / Controller Panel */
+  .desk {
+    background: var(--panel); border: 1px solid var(--line-strong); padding: 18px;
+    display: flex; flex-direction: column; gap: 15px; min-width: 0; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 60px);
+  }
+  @media (min-width: 1060px) { .only-narrow { display: none !important; } }
+  .desk h2 { font-family: var(--display); font-size: 28px; font-weight: 700; text-transform: uppercase; margin: 0; line-height: 1.05; }
+  .desk-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; padding: 2px 8px; border: 1px solid var(--lv, var(--line-strong)); color: var(--lv, var(--fg)); background: var(--lv-bg, var(--bg)); font-weight: 600; }
+  .chip i { width: 6px; height: 6px; background: var(--lv, var(--fg)); display: inline-block; }
+  .vp-hero { font-family: var(--mono); font-size: 11px; font-weight: 600; padding: 2px 8px; border: 1px solid var(--fg); background: var(--inv-bg); color: var(--inv-fg); font-variant-numeric: tabular-nums; }
+  .scope { font-size: 12.5px; color: var(--fg-2); margin: 4px 0 0; }
+  .desk-desc { font-size: 13px; color: var(--fg); background: var(--bg); border-left: 3px solid var(--lv, var(--fg)); padding: 7px 10px; margin: 8px 0 0; line-height: 1.4; }
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding-block: 10px; margin: 0; }
+  .facts dt { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--fg-3); }
+  .facts dd { font-family: var(--display); font-size: 24px; font-weight: 700; margin: 0; font-variant-numeric: tabular-nums; }
+
+  .field { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .field legend, .field > label { font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--fg-3); padding: 0; margin: 0; font-weight: 600; }
+  .team-pick { display: flex; flex-direction: column; gap: 4px; }
+  .pick {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px;
+    border: 1px solid var(--line); background: var(--bg); text-align: left;
+  }
+  .pick:hover:not(:disabled) { border-color: var(--fg); }
+  .pick[aria-pressed="true"] { background: var(--inv-bg); color: var(--inv-fg); border-color: var(--inv-bg); }
+  .pick[aria-pressed="true"] .pick-sub { color: var(--panel-2); }
+  .pick:disabled { opacity: 0.4; cursor: not-allowed; }
+  .pick-name { font-weight: 600; font-size: 13.5px; }
+  .pick-sub { font-family: var(--mono); font-size: 11px; color: var(--fg-2); font-variant-numeric: tabular-nums; }
+  .pick-sub.over { color: var(--high); font-weight: 600; }
+  .pick[aria-pressed="true"] .pick-sub.over { color: #ffb3ba; }
+
+  .amount-row { display: grid; grid-template-columns: 58px minmax(0, 1fr) 58px; gap: 6px; }
+  .amount-row input {
+    text-align: center; font-family: var(--display); font-size: 32px; font-weight: 700; padding: 4px;
+    border: 1px solid var(--line-strong); background: var(--bg); border-radius: 0; min-width: 0; font-variant-numeric: tabular-nums;
+  }
+  .inc-note { font-family: var(--mono); font-size: 11px; color: var(--fg-3); margin: 2px 0 0; }
+  .quick { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .desk-box { display: flex; flex-direction: column; gap: 5px; padding: 14px; border: 1px solid var(--line-strong); background: var(--lv-bg, var(--bg)); }
+  .desk-box.neutral { background: var(--bg); border-style: dashed; }
+  .desk-box .who { font-size: 13px; color: var(--fg-2); margin: 0; }
+  .desk-box .who strong { color: var(--fg); }
+  .sold-price { font-family: var(--display); font-size: 38px; font-weight: 700; line-height: 1; margin: 2px 0; font-variant-numeric: tabular-nums; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .notice { padding: 10px 12px; border: 1px solid var(--fg); background: var(--bg); font-size: 12.5px; color: var(--fg-2); display: flex; flex-direction: column; gap: 8px; }
+  .sell {
+    width: 100%; padding: 12px; font-family: var(--display); font-size: 22px; font-weight: 700;
+    letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--inv-bg); background: var(--inv-bg);
+    color: var(--inv-fg); cursor: pointer;
+  }
+  .sell:hover:not(:disabled) { background: #262626; border-color: #262626; }
+  .sell:disabled { background: var(--panel-2); color: var(--fg-3); border-color: var(--line); cursor: not-allowed; }
+  .msg { font-family: var(--mono); font-size: 11.5px; min-height: 1.5em; color: var(--fg-2); margin: 0; }
+  .msg.warn { color: var(--high); font-weight: 500; }
+  .msg.ok { color: var(--easy); font-weight: 500; }
+
+  /* Group Sets & Standings */
+  .winner-banner {
+    padding: 14px 16px; border: 2px solid var(--fg); background: var(--panel);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px;
+  }
+  .winner-banner h3 { font-family: var(--display); font-size: 26px; text-transform: uppercase; margin: 0; }
+  .winner-banner p { font-family: var(--mono); font-size: 12px; color: var(--fg-2); margin: 2px 0 0; }
+
+  .team-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); }
+  .team { border: 1px solid var(--line); padding: 14px; background: var(--bg); display: flex; flex-direction: column; gap: 8px; }
+  .team.active { border-color: var(--fg); box-shadow: inset 3px 0 0 var(--fg); }
+  .team.leader { border-color: var(--fg); border-top-width: 3px; }
+  .team-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .team-title-wrap { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
+  .team-head h3 { font-family: var(--display); font-size: 22px; font-weight: 700; text-transform: uppercase; margin: 0; }
+  .rank-badge { font-family: var(--mono); font-size: 11px; padding: 1px 6px; border: 1px solid var(--line-strong); background: var(--panel); font-weight: 600; }
+  .team.leader .rank-badge { background: var(--inv-bg); color: var(--inv-fg); border-color: var(--inv-bg); }
+  .done { font-family: var(--mono); font-size: 10px; font-weight: 600; color: var(--easy); border: 1px solid var(--easy); padding: 1px 6px; text-transform: uppercase; letter-spacing: .08em; }
+  .team-stats { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+  .purse, .vp-score { display: flex; flex-direction: column; line-height: 1.15; }
+  .vp-score { text-align: right; }
+  .purse b, .vp-score b { font-family: var(--display); font-size: 28px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  .purse span, .vp-score span { font-family: var(--mono); font-size: 10.5px; color: var(--fg-3); margin-top: 2px; }
+
+  .slots { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--line); margin-top: 6px; }
+  .slot { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 6px; align-items: baseline; padding-block: 6px; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+  .slot:last-child { border-bottom: 0; }
+  .slot.empty-slot .slot-name { color: var(--fg-3); }
+  .slot-code { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--lv, var(--fg-3)); }
+  .slot-right { font-family: var(--mono); font-size: 11px; text-align: right; white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .slot-right small { color: var(--fg-3); font-weight: 400; }
+
+  /* Results Sheet & Setup Sections */
+  .below { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); align-items: start; margin-top: 32px; border-top: 2px solid var(--fg); padding-top: 24px; }
+  @media (min-width: 960px) { .below { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .panel { border: 1px solid var(--line); padding: 16px; background: var(--panel); display: flex; flex-direction: column; gap: 12px; }
+  .panel pre {
+    margin: 0; padding: 12px; background: var(--bg); border: 1px solid var(--line);
+    font-family: var(--mono); font-size: 11.5px; line-height: 1.6; overflow-x: auto; white-space: pre; max-height: 440px;
+  }
+  .setup-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .field-input, .field-select {
+    width: 100%; padding: 7px 10px; border: 1px solid var(--line-strong); background: var(--bg); font-family: var(--sans); font-size: 13.5px; border-radius: 0;
+  }
+  .hint { font-size: 12px; color: var(--fg-3); margin-top: 4px; }
+  .check-row { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; font-size: 13px; cursor: pointer; }
+  .check-row input { margin-top: 3px; }
+
+  /* Catalog Editor */
+  details.catalog-box { border: 1px solid var(--line); background: var(--bg); padding: 10px 12px; }
+  details.catalog-box summary { cursor: pointer; font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; font-weight: 500; }
+  .cat-tiers { display: grid; gap: 12px; margin-top: 10px; }
+  .cat-tier h4 { font-family: var(--display); font-size: 18px; text-transform: uppercase; margin: 0 0 6px; color: var(--lv, var(--fg)); }
+  .cat-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) 80px; gap: 6px; align-items: center; margin-bottom: 4px; }
+  .cat-idx { font-family: var(--mono); font-size: 11px; color: var(--fg-3); text-align: right; }
+  .cat-row input, .cat-row select { padding: 4px 6px; border: 1px solid var(--line); font-size: 12px; border-radius: 0; background: var(--bg); }
+
+  /* Modals: Clean Minimalist Monochrome Style */
+  dialog.rules-modal {
+    border: 1px solid var(--fg); background: var(--bg); color: var(--fg);
+    max-width: 680px; width: calc(100% - 32px); padding: 22px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.15); border-radius: 0;
+  }
+  dialog.rules-modal::backdrop { background: rgba(0, 0, 0, 0.45); }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--fg); padding-bottom: 10px; margin-bottom: 16px; }
+  .modal-head h2 { font-family: var(--display); font-size: 26px; text-transform: uppercase; margin: 0; }
+  .rule-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 11.5px; margin-top: 8px; }
+  .rule-table th, .rule-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  .rule-table th { text-transform: uppercase; letter-spacing: .08em; color: var(--fg-3); }
+
+  /* LIGHT THEME TV / STAGE DISPLAY (DSA Problem Ledger Instrument Aesthetic) */
+  dialog.tv-modal {
+    border: 0; padding: 0; margin: 0; width: 100vw; height: 100vh; max-width: 100vw; max-height: 100vh;
+    background: #ffffff; color: #050505; overflow-y: auto; box-sizing: border-box; font-family: var(--sans);
+  }
+  dialog.tv-modal::backdrop { background: rgba(5, 5, 5, 0.55); }
+  .tv-container {
+    min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between;
+    padding: clamp(14px, 2.4vw, 34px); gap: clamp(14px, 2vh, 24px); box-sizing: border-box; background: #ffffff;
+  }
+  .tv-top-bar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 18px;
+    border-bottom: 2px solid #050505; padding-bottom: 12px;
+  }
+  .tv-brand { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .tv-mark { font-family: var(--display); font-size: clamp(22px, 2.4vw, 32px); font-weight: 700; text-transform: uppercase; letter-spacing: .16em; margin: 0; line-height: 1; }
+  .tv-mark span { color: var(--fg-3); font-weight: 400; }
+
+  /* Set switcher & Lot Prev/Next inside TV */
+  .tv-controls-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .tv-set-tabs { display: inline-flex; border: 1px solid #050505; background: #f6f6f6; }
+  .tv-set-tab {
+    border: 0; border-right: 1px solid var(--line-strong); background: transparent; padding: 6px 12px;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--fg-2); font-weight: 600;
+  }
+  .tv-set-tab:last-child { border-right: 0; }
+  .tv-set-tab:hover { background: #ececec; color: #050505; }
+  .tv-set-tab[aria-pressed="true"] { background: #050505; color: #ffffff; }
+  .tv-nav-group { display: inline-flex; align-items: center; border: 1px solid #050505; background: #ffffff; }
+  .tv-nav-btn {
+    border: 0; background: transparent; padding: 6px 12px; font-family: var(--mono); font-size: 11px;
+    letter-spacing: .08em; text-transform: uppercase; font-weight: 600; color: #050505;
+  }
+  .tv-nav-btn:hover:not(:disabled) { background: #050505; color: #ffffff; }
+  .tv-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .tv-nav-pos {
+    padding: 6px 12px; border-left: 1px solid var(--line); border-right: 1px solid var(--line);
+    font-family: var(--mono); font-size: 11.5px; font-weight: 600; background: #f6f6f6; font-variant-numeric: tabular-nums;
+  }
+
+  .tv-top-right { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+  .tv-stat-pair { display: flex; gap: 16px; font-family: var(--mono); }
+  .tv-stat-box { display: flex; flex-direction: column; text-align: right; line-height: 1.1; }
+  .tv-stat-box span { font-size: 9.5px; text-transform: uppercase; letter-spacing: .12em; color: var(--fg-3); }
+  .tv-stat-box strong { font-family: var(--display); font-size: clamp(20px, 2vw, 28px); font-weight: 700; color: #050505; font-variant-numeric: tabular-nums; }
+  .tv-close-btn {
+    background: #050505; color: #ffffff; border: 1px solid #050505; font-family: var(--mono); font-size: 11px;
+    letter-spacing: .08em; text-transform: uppercase; padding: 7px 14px; font-weight: 600;
+  }
+  .tv-close-btn:hover { background: #2d2d2d; }
+
+  .tv-main { flex: 1; display: grid; grid-template-columns: 1fr; gap: clamp(16px, 2.2vw, 28px); align-items: stretch; }
+  @media (min-width: 960px) { .tv-main { grid-template-columns: minmax(0, 1.4fr) minmax(350px, 0.9fr); } }
+
+  .tv-card {
+    background: #ffffff; border: 1px solid var(--line-strong); border-top: 5px solid var(--lv, #050505);
+    padding: clamp(18px, 3vw, 36px); display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+  }
+  .tv-lot-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+  .tv-lot-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .tv-lot-no { font-family: var(--display); font-size: clamp(26px, 3vw, 40px); font-weight: 700; line-height: 1; color: var(--lv, #050505); }
+  .tv-tier-pill {
+    font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+    padding: 4px 10px; border: 1px solid var(--lv, #050505); background: var(--lv-bg, #f6f6f6); color: var(--lv, #050505);
+  }
+  .tv-status-pill {
+    font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+    padding: 4px 10px; border: 1px solid #050505; background: #050505; color: #ffffff;
+  }
+  .tv-status-pill.muted { background: #f6f6f6; color: var(--fg-2); border-color: var(--line-strong); }
+  .tv-vp-badge {
+    font-family: var(--display); font-size: clamp(28px, 3.2vw, 46px); font-weight: 700; line-height: 1;
+    padding: 4px 16px; border: 2px solid #050505; background: #f6f6f6; color: #050505; font-variant-numeric: tabular-nums;
+  }
+  .tv-topic-body { margin-block: auto; padding-block: 8px; }
+  .tv-topic-name {
+    font-family: var(--display); font-size: clamp(36px, 5vw, 68px); font-weight: 700;
+    line-height: 1.02; text-transform: uppercase; margin: 0 0 8px; color: #050505; text-wrap: balance;
+  }
+  .tv-topic-scope { font-family: var(--mono); font-size: clamp(12px, 1.3vw, 15px); color: var(--fg-2); letter-spacing: .04em; text-transform: uppercase; margin: 0; }
+  .tv-topic-desc {
+    margin: 14px 0 0; padding: 12px 16px; border-left: 4px solid var(--lv, #050505); background: #f6f6f6;
+    font-size: clamp(15px, 1.55vw, 22px); line-height: 1.42; color: #050505; font-weight: 500; max-width: 58ch;
+  }
+
+  .tv-lot-metrics {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); background: #f6f6f6;
+  }
+  @media (max-width: 640px) { .tv-lot-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .tv-metric { padding: 10px 14px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+  .tv-metric:first-child { border-left: 0; }
+  .tv-metric-label { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: var(--fg-3); }
+  .tv-metric-val { font-family: var(--display); font-size: clamp(24px, 2.8vw, 38px); font-weight: 700; line-height: 1.05; color: #050505; font-variant-numeric: tabular-nums; }
+  .tv-metric-val.base { color: var(--easy); }
+  .tv-metric-val.cap { color: var(--high); }
+
+  /* 15-Slot Deck Strip */
+  .tv-deck-wrap { display: flex; flex-direction: column; gap: 6px; }
+  .tv-deck-rail { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 4px; }
+  @media (max-width: 720px) { .tv-deck-rail { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  .tv-slot-btn {
+    border: 1px solid var(--line-strong); background: #ffffff; color: var(--fg-2); padding: 6px 2px;
+    font-family: var(--mono); font-size: 11px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums;
+  }
+  .tv-slot-btn:hover { border-color: #050505; color: #050505; background: #ececec; }
+  .tv-slot-btn.is-sold { background: #f6f6f6; color: var(--fg-3); text-decoration: line-through; }
+  .tv-slot-btn.is-passed { border-style: dashed; opacity: 0.55; }
+  .tv-slot-btn.is-current { background: #050505; color: #ffffff; border-color: #050505; text-decoration: none; }
+
+  .tv-side { display: flex; flex-direction: column; gap: 14px; }
+  .tv-bid-box {
+    background: #f6f6f6; border: 1px solid var(--line-strong); padding: clamp(14px, 2vw, 22px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px;
+  }
+  .tv-bid-box.is-sold { background: var(--lv-bg, #eaf8f1); border-color: var(--lv, #09734d); border-width: 2px; }
+  .tv-bid-state { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-2); }
+  .tv-callout-banner {
+    font-family: var(--display); font-size: 22px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    padding: 3px 14px; border: 1.5px solid var(--high); color: var(--high); background: var(--high-bg);
+  }
+  .tv-current-bid { font-family: var(--display); font-size: clamp(50px, 5.8vw, 84px); font-weight: 700; line-height: .95; color: #050505; font-variant-numeric: tabular-nums; margin: 2px 0; }
+  .tv-current-bid span { font-size: clamp(20px, 2.2vw, 32px); color: var(--fg-2); }
+  .tv-bid-group { font-family: var(--display); font-size: clamp(20px, 2.2vw, 28px); font-weight: 700; text-transform: uppercase; color: #050505; }
+  .tv-bid-note { font-family: var(--mono); font-size: 11px; color: var(--fg-2); min-height: 1.4em; }
+  .tv-bid-note.warn { color: var(--high); font-weight: 600; }
+  .tv-bid-note.ok { color: var(--easy); font-weight: 600; }
+  .tv-bid-ticker { font-family: var(--mono); font-size: 10.5px; color: var(--fg-3); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .tv-bid-ticker span { border: 1px solid var(--line); background: #ffffff; padding: 1px 6px; }
+
+  .tv-bid-form { width: 100%; display: flex; flex-direction: column; gap: 8px; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .tv-amount-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 64px; gap: 6px; }
+  .tv-amount-row input {
+    text-align: center; font-family: var(--display); font-size: 30px; font-weight: 700; padding: 3px 6px;
+    border: 1px solid #050505; background: #ffffff; color: #050505; border-radius: 0; min-width: 0; font-variant-numeric: tabular-nums;
+  }
+  .tv-delta-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+  .tv-delta-btn {
+    border: 1px solid var(--line-strong); background: #ffffff; color: #050505; font-family: var(--mono);
+    font-size: 11px; font-weight: 600; padding: 4px 8px; min-width: 42px;
+  }
+  .tv-delta-btn:hover:not(:disabled) { background: #050505; color: #ffffff; border-color: #050505; }
+  .tv-delta-btn.neg { color: var(--high); }
+  .tv-delta-btn.neg:hover:not(:disabled) { background: var(--high); color: #ffffff; border-color: var(--high); }
+  .tv-bid-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: 100%; }
+
+  /* TV Timer & Host Callout Strip */
+  .tv-timer-strip {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 14px; border: 1px solid var(--line-strong); background: #f6f6f6;
+  }
+  .tv-timer-readout { display: flex; align-items: baseline; gap: 10px; }
+  .tv-timer-clock { font-family: var(--display); font-size: 34px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: #050505; }
+  .tv-timer-clock.urgent { color: var(--high); }
+  .tv-timer-bar-wrap { flex: 1 1 120px; height: 6px; background: var(--line); min-width: 90px; }
+  .tv-timer-bar { height: 100%; background: #050505; transition: width 0.25s linear; }
+  .tv-timer-bar.urgent { background: var(--high); }
+  .tv-timer-ctrls { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+
+  /* TV Hold / Break Banner */
+  .tv-hold-banner {
+    padding: 12px 18px; border: 2px solid #050505; background: #fff8e6; color: #050505;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .tv-hold-banner strong { font-family: var(--display); font-size: 24px; letter-spacing: .06em; text-transform: uppercase; }
+
+  /* TV Standings & Board Sub-views */
+  .tv-standings-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .tv-board-grid { display: grid; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+  @media (max-width: 820px) { .tv-board-grid { grid-template-columns: minmax(0, 1fr); } }
+
+  .tv-roster-box { background: #ffffff; border: 1px solid var(--line-strong); padding: 14px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  .tv-roster-title { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-3); border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+  .tv-roster-list { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
+  .tv-roster-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 10px;
+    border: 1px solid var(--line); background: #ffffff; font-size: 13px; text-align: left; width: 100%;
+  }
+  .tv-roster-item:hover:not(:disabled) { border-color: #050505; background: #f6f6f6; }
+  .tv-roster-item:disabled { cursor: default; }
+  .tv-roster-item.active-bidder { background: #050505; color: #ffffff; border-color: #050505; }
+  .tv-roster-item.active-bidder:hover:not(:disabled) { background: #1a1a1a; }
+  .tv-roster-item.active-bidder .tv-roster-stat { color: #e2e2e2; }
+  .tv-roster-item.locked { opacity: 0.48; background: #f6f6f6; }
+  .tv-roster-name { font-weight: 600; }
+  .tv-roster-stat { font-family: var(--mono); font-size: 11.5px; color: var(--fg-2); font-variant-numeric: tabular-nums; }
+
+  .tv-bottom-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding-top: 10px; font-family: var(--mono); font-size: 11px; color: var(--fg-3); }
+  .tv-rule-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tv-chip { border: 1px solid var(--line); padding: 3px 8px; background: #f6f6f6; color: var(--fg-2); }
+
+  /* 90-Min Contest Timer & Winner Page */
+  .contest-timer-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
+    padding: 10px 14px; border: 1px solid var(--line-strong); background: var(--panel); margin-bottom: 12px;
+  }
+  .contest-clock-group { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 18px; }
+  .contest-clock-num { font-family: var(--mono); font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--fg); }
+  .contest-clock-num.urgent { color: var(--high); }
+  .group-timer-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 9px;
+    border: 1px solid var(--line); background: var(--panel); font-family: var(--mono); font-size: 11px;
+  }
+  .group-timer-row.is-submitted { border-color: var(--easy); background: var(--easy-bg); }
+  .group-timer-val { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--fg); }
+
+  .win-hero { padding-block: 26px 18px; display: grid; gap: 12px; border-bottom: 2px solid var(--fg); margin-bottom: 22px; }
+  .win-hero h1 { font-family: var(--display); font-weight: 700; font-size: clamp(36px, 6vw, 68px); line-height: .95; text-transform: uppercase; margin: 0; }
+  .win-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .win-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 980px) { .win-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .win-card {
+    border: 1px solid var(--line-strong); background: var(--bg); padding: 16px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .win-card.leader { border: 2px solid var(--fg); border-top-width: 4px; }
+  .win-card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+  .win-card-title { display: flex; align-items: center; gap: 8px; }
+  .win-card-title h2 { font-family: var(--display); font-size: 30px; text-transform: uppercase; margin: 0; }
+  .win-metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--line); background: var(--panel); }
+  @media (max-width: 640px) { .win-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .win-m { padding: 8px 10px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .win-m:first-child { border-left: 0; }
+  .win-m span { font-family: var(--mono); font-size: 9.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--fg-3); }
+  .win-m b { font-family: var(--display); font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.05; }
+  .win-round-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 11px; }
+  .win-round-table th, .win-round-table td { text-align: left; padding: 6px 6px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  .win-round-table th { font-size: 9.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--fg-3); }
+  .win-round-table td.num-col, .win-round-table th.num-col { text-align: right; }
+  .win-sub-bar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 10px 12px; border: 1px solid var(--line-strong); background: var(--panel); font-family: var(--mono); font-size: 11.5px;
+  }
+  .win-sub-bar.is-submitted { border-color: var(--easy); background: var(--easy-bg); }
+
+  /* Last-Team Timed Escalating Price Auction */
+  .mode-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .lp-panel {
+    border: 2px solid var(--fg); background: var(--lv-bg, var(--panel)); padding: 14px;
+    display: flex; flex-direction: column; gap: 11px;
+  }
+  .lp-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .lp-tag {
+    font-family: var(--mono); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em;
+    background: var(--inv-bg); color: var(--inv-fg); padding: 2px 7px;
+  }
+  .lp-price-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 10px 0; }
+  .lp-price { font-family: var(--display); font-size: 52px; font-weight: 700; line-height: .95; font-variant-numeric: tabular-nums; color: var(--fg); }
+  .lp-price span { font-size: 20px; color: var(--fg-2); }
+  .lp-clock { font-family: var(--display); font-size: 38px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--fg); text-align: right; }
+  .lp-clock.urgent { color: var(--high); }
+  .lp-bar-wrap { width: 100%; height: 7px; background: var(--line); overflow: hidden; }
+  .lp-bar { height: 100%; background: var(--fg); transition: width 0.25s linear; }
+  .lp-bar.urgent { background: var(--high); }
+  .lp-sched { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); background: var(--bg); }
+  .lp-cell { padding: 6px 7px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .lp-cell:first-child { border-left: 0; }
+  .lp-cell span { font-family: var(--mono); font-size: 9px; text-transform: uppercase; letter-spacing: .06em; color: var(--fg-3); }
+  .lp-cell b { font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: var(--fg); font-variant-numeric: tabular-nums; }
+  .lp-live-strip {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 18px;
+    padding: 14px 16px; border: 2px solid var(--fg); background: var(--lv-bg, var(--panel)); margin-bottom: 18px;
+  }
+  .lp-live-strip[hidden] { display: none; }
+  .lp-live-main { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; flex: 1 1 360px; min-width: 0; }
+  .lp-live-info { display: flex; flex-direction: column; gap: 3px; min-width: 200px; }
+  .lp-live-nums { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
+  .lp-live-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+  .toast { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; pointer-events: none; z-index: 40; padding: 0 16px 20px; }
+  .toast span { background: #050505; color: #ffffff; padding: 9px 15px; font-family: var(--mono); font-size: 12px; opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s; }
+  .toast.show span { opacity: 1; transform: none; }
+
+  /* Subtle Watermark & Digital Signature Attribution (Built by Dante) */
+  .dante-watermark {
+    position: fixed; inset: 0; pointer-events: none; user-select: none; z-index: 35; opacity: 0.045;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='160' viewBox='0 0 260 160'%3E%3Cg transform='rotate(-22 130 80)'%3E%3Ctext x='18' y='78' fill='%23050505' font-family='monospace' font-weight='700' font-size='13' letter-spacing='3'%3EBUILT BY DANTE%3C/text%3E%3Ctext x='24' y='95' fill='%23050505' font-family='monospace' font-size='9' letter-spacing='2'%3ESIGNED · 7812-CE4C%3C/text%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: repeat;
+  }
+  .tv-container { position: relative; }
+  .tv-container::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; user-select: none; z-index: 2; opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='160' viewBox='0 0 260 160'%3E%3Cg transform='rotate(-22 130 80)'%3E%3Ctext x='18' y='78' fill='%23050505' font-family='monospace' font-weight='700' font-size='13' letter-spacing='3'%3EBUILT BY DANTE%3C/text%3E%3Ctext x='24' y='95' fill='%23050505' font-family='monospace' font-size='9' letter-spacing='2'%3ESIGNED · 7812-CE4C%3C/text%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: repeat;
+  }
+  .dante-footer {
+    margin-top: 28px; padding: 12px 16px; border: 1px solid var(--line-strong); background: var(--panel);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 16px;
+    font-family: var(--mono); font-size: 11px; color: var(--fg-2);
+  }
+  .dante-footer-l { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+  .dante-mark { font-family: var(--display); font-size: 17px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--fg); }
+  .sig-pill { border: 1px solid var(--fg); background: var(--bg); color: var(--fg); padding: 2px 8px; font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+  .sig-pill.verified { background: var(--easy-bg); border-color: var(--easy); color: var(--easy); }
+</style>
+</head>
+<body>
+
+<div class="dante-watermark" id="dante-watermark" aria-hidden="true"></div>
+
+<header class="bar">
+  <div class="bar-in">
+    <div class="mark">TOPIC <span>/</span> AUCTION</div>
+    <div class="bar-r">
+      <button class="btn primary" id="winner-page-btn" type="button">Winner Page →</button>
+      <button class="btn" id="back-auction-btn" type="button" hidden>← Auction Dashboard</button>
+      <button class="btn" id="tv-btn" type="button" aria-label="Open TV Stage Display">TV Display</button>
+      <button class="btn" id="rules-btn" type="button">Rules</button>
+      <button class="btn" id="fs" type="button">Full screen</button>
+      <button class="btn danger" id="reset-top-btn" type="button" aria-label="Reset everything to initial defaults">Reset All</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap" id="auction-view">
+  <section class="hero">
+    <div class="label">45 Topics · 3 Shuffled Rounds · 1,000 Credits Starting Purse</div>
+    <h1>Topic Auction</h1>
+    <p class="lead">Each participating group must win exactly 1 Easy, 1 Mid, and 1 High project. Bids are strictly capped per tier with automatic step increments and reserve protection.</p>
+    <div class="strip" id="progress"></div>
+  </section>
+
+  <div class="mode-bar">
+    <div class="mode-bar-left">
+      <div class="mode-group">
+        <span class="label">Deck Visibility:</span>
+        <div class="seg" role="group" aria-label="Deck visibility mode">
+          <button type="button" id="mode-blind" aria-pressed="true">Blind Queue (Projector)</button>
+          <button type="button" id="mode-open" aria-pressed="false">Show All 45 (Host Preview)</button>
+        </div>
+      </div>
+      <div class="mode-group">
+        <span class="label">Auction Mode:</span>
+        <div class="seg" role="group" aria-label="Auction mode">
+          <button type="button" id="mode-normal" aria-pressed="true">Normal Auction</button>
+          <button type="button" id="mode-last-person" aria-pressed="false">Last Person Mode</button>
+        </div>
+      </div>
+      <span class="hint" id="mode-note" style="margin:0"></span>
+    </div>
+    <div class="toolbar">
+      <button class="btn" id="reshuffle-btn" type="button">Shuffle unrevealed</button>
+    </div>
+  </div>
+
+  <div class="lp-live-strip" id="lp-live-strip" hidden></div>
+
+  <div class="layout">
+    <div class="left" id="left">
+      <div class="tabs" id="tabs" role="tablist" aria-label="Auction round"></div>
+      <div class="board" id="board" aria-label="Projects on the board"></div>
+
+      <section aria-labelledby="teams-h" style="margin-top:16px">
+        <div id="winner-slot"></div>
+        <div class="contest-timer-bar" id="contest-timer-strip"></div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;border-bottom:1px solid var(--line);padding-bottom:6px">
+          <div>
+            <h2 id="teams-h" style="font-family:var(--display);font-size:26px;text-transform:uppercase;margin:0">Group Standings</h2>
+            <p class="hint" id="standings-sub" style="margin:2px 0 0"></p>
+          </div>
+          <div class="seg" role="group" aria-label="Sort groups">
+            <button type="button" id="sort-order" aria-pressed="true">Order</button>
+            <button type="button" id="sort-rank" aria-pressed="false">Rank</button>
+          </div>
+        </div>
+        <div class="team-grid" id="teams"></div>
+      </section>
+    </div>
+
+    <aside class="desk" id="desk" aria-label="Bidding desk"></aside>
+  </div>
+
+  <div class="below">
+    <section aria-labelledby="results-h">
+      <div class="label" style="margin-bottom:6px">Record Sheet</div>
+      <h2 id="results-h" style="font-family:var(--display);font-size:28px;text-transform:uppercase;margin:0 0 10px">Results Ledger</h2>
+      <div class="panel">
+        <pre id="results" tabindex="0"></pre>
+        <div style="display:flex;gap:8px">
+          <button class="btn primary" id="copy" type="button">Copy Results</button>
+          <button class="btn" id="download-csv" type="button">Download CSV</button>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="setup-h">
+      <div class="label" style="margin-bottom:6px">Configuration</div>
+      <h2 id="setup-h" style="font-family:var(--display);font-size:28px;text-transform:uppercase;margin:0 0 10px">Auction Controls</h2>
+      <div class="panel">
+        <div class="setup-grid">
+          <fieldset style="border:0;padding:0;margin:0">
+            <legend class="label" style="margin-bottom:8px">Groups in Room</legend>
+            <div style="display:flex;gap:6px;margin-bottom:8px">
+              <div class="seg">
+                <button type="button" id="cnt-6" aria-pressed="true">6</button>
+                <button type="button" id="cnt-7" aria-pressed="false">7</button>
+              </div>
+              <input class="field-input num" id="group-count" type="number" min="2" max="15" step="1" style="width:68px" aria-label="Custom number of groups">
+            </div>
+            <div class="team-names" id="team-names" style="display:grid;gap:5px"></div>
+          </fieldset>
+
+          <div>
+            <label class="label" for="purse" style="display:block;margin-bottom:4px">Starting Purse (Credits)</label>
+            <input class="field-input num" id="purse" type="number" inputmode="numeric" min="1" step="10">
+            <p class="hint" id="purse-hint"></p>
+
+            <label class="label" for="leftover-mode" style="display:block;margin-top:12px;margin-bottom:4px">Leftover Credits VP Formula</label>
+            <select class="field-select" id="leftover-mode">
+              <option value="div25">Remaining Cr ÷ 25 (up to 4 decimals)</option>
+              <option value="bonus10">10 Credits = 1 VP (Bonus score)</option>
+              <option value="tiebreak">Tie-breaker only</option>
+            </select>
+
+            <label class="check-row">
+              <input type="checkbox" id="strict-rounds">
+              <span>Strict round order (Easy → Mid → High)</span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" id="enforce-caps">
+              <span>Enforce caps (Easy 150 · Mid 300 · High 500 Cr)</span>
+            </label>
+          </div>
+        </div>
+
+        <details class="catalog-box" id="catalog-details">
+          <summary>Inspect / Edit 45 Topics &amp; VPs</summary>
+          <div class="cat-tiers" id="catalog-editor"></div>
+          <div style="margin-top:10px">
+            <button class="btn" id="restore-catalog" type="button">Restore Default Catalog</button>
+          </div>
+        </details>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px">
+          <button class="btn danger" id="reset" type="button">Reset All Sales &amp; Reshuffle</button>
+          <span class="hint" style="margin:0">Double click armed button to confirm complete reset</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="dante-footer" id="dante-footer">
+    <div class="dante-footer-l">
+      <span class="dante-mark">Built by Dante</span>
+      <span>ECDSA P-256 / SHA-256 · Key FP: <strong>7812-CE4C-D9C7-49B2</strong></span>
+    </div>
+    <div class="row" style="align-items:center">
+      <span class="sig-pill" id="sig-status-badge">Digitally Signed · Dante</span>
+      <button class="btn" id="verify-sig-btn" type="button">Verify Signature</button>
+    </div>
+  </footer>
+</div>
+
+<div class="wrap" id="winner-page" hidden></div>
+
+<dialog class="rules-modal" id="rules-modal" aria-labelledby="rules-title">
+  <div class="modal-head">
+    <h2 id="rules-title">Topic Auction Economy</h2>
+    <button class="btn" id="close-rules" type="button">Close</button>
+  </div>
+  <div style="display:grid;gap:14px;font-size:13.5px">
+    <div>
+      <div class="label">1. Quota &amp; Reserve Rule</div>
+      <p style="margin:4px 0">Every group begins with <strong>1,000 Credits</strong> and must buy <strong>1 Easy + 1 Mid + 1 High</strong> project. A group is locked from a tier after winning in it. You cannot bid an amount that leaves you with less than the base price of your unbought tiers (50 / 120 / 250 Cr).</p>
+    </div>
+    <div>
+      <div class="label">2. Increments &amp; Hard Bid Caps</div>
+      <p style="margin:4px 0">Bids increment by <strong>+10</strong> (up to 150 Cr), <strong>+25</strong> (150–400 Cr), and <strong>+50</strong> (above 400 Cr). Normal auction caps are Easy <strong>50–150 Cr</strong>, Mid <strong>120–300 Cr</strong>, and High <strong>250–500 Cr</strong>.</p>
+    </div>
+    <div>
+      <div class="label">3. Last Person Mode (Timed Escalating Price Auction)</div>
+      <p style="margin:4px 0">When only one group remains in a tier and <strong>Last Person Mode</strong> is active: the system selects the remaining topic, opens at <strong>70% of max cap</strong> (<strong>105 / 210 / 350 Cr</strong>), and runs a <strong>30s countdown</strong> increasing by <strong>+2 Cr every 2s</strong> (to <strong>135 / 240 / 380 Cr</strong>). The team may accept at any moment; if 30s expires, price jumps to the full cap (<strong>150 / 300 / 500 Cr</strong>) and auto-sells.</p>
+    </div>
+    <div>
+      <div class="label">4. Tiers &amp; Points Overview</div>
+      <table class="rule-table">
+        <thead><tr><th>Tier</th><th>Normal Range</th><th>Last-Team Open (70%)</th><th>At 30s</th><th>Max Cap</th><th>Sub-Tier VPs</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Easy</strong></td><td>50–150 Cr</td><td>105 Cr</td><td>135 Cr</td><td>150 Cr</td><td>140 · 125 · 110 · 95 · 80</td></tr>
+          <tr><td><strong>Mid</strong></td><td>120–300 Cr</td><td>210 Cr</td><td>240 Cr</td><td>300 Cr</td><td>320 · 290 · 260 · 230 · 200</td></tr>
+          <tr><td><strong>High</strong></td><td>250–500 Cr</td><td>350 Cr</td><td>380 Cr</td><td>500 Cr</td><td>650 · 600 · 550 · 500 · 450</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="rules-modal" id="sig-modal" aria-labelledby="sig-title">
+  <div class="modal-head">
+    <h2 id="sig-title">Digital Signature · Built by Dante</h2>
+    <button class="btn" id="close-sig" type="button">Close</button>
+  </div>
+  <div id="sig-modal-body" style="display:grid;gap:10px;font-family:var(--mono);font-size:11.5px;word-break:break-all"></div>
+</dialog>
+
+<dialog class="tv-modal" id="tv-modal" aria-label="Auction Stage Display">
+  <div class="tv-container" id="tv-content"></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span></span></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var LEVELS = [
+    { key: 'easy', label: 'Easy', code: 'E', base: 50,  cap: 150, expected: '50–150',  vpRange: '80–140',  round: 1, subtiers: [140, 125, 110, 95, 80] },
+    { key: 'mid',  label: 'Mid',  code: 'M', base: 120, cap: 300, expected: '120–300', vpRange: '200–320', round: 2, subtiers: [320, 290, 260, 230, 200] },
+    { key: 'high', label: 'High', code: 'H', base: 250, cap: 500, expected: '250–500', vpRange: '450–650', round: 3, subtiers: [650, 600, 550, 500, 450] }
+  ];
+
+  /* [topic name, subject/scope, VP, base price, TV description] */
+  var DEFAULT_CATALOG = {
+    easy: [
+      ['What is Artificial Intelligence', 'AI Basics', 80, 50, 'Basic meaning of AI, who named it, and how machines understand images and language.'],
+      ['Types of AI (Narrow AI, General AI, Super AI)', 'AI Basics', 125, 50, 'The difference between single-task AI, human-like AI, and super-smart AI.'],
+      ['Machine Learning Basics', 'AI & ML', 140, 50, 'Simple ways computers learn from data, examples, and trial-and-error.'],
+      ['Applications of AI in Daily Life', 'AI Basics', 110, 50, 'Everyday AI tools like Siri, Netflix suggestions, Google Maps, and spam filters.'],
+      ['Famous AI Tools (ChatGPT, Grok, Gemini, etc.)', 'AI Tools', 95, 50, 'Matching popular AI apps and voice assistants with the companies that made them.'],
+      ['Articles (a, an, the)', 'English Grammar', 80, 50, 'Choosing the right small word (a, an, or the) before nouns.'],
+      ['Prepositions', 'English Grammar', 95, 50, 'Picking the right connecting words for time, place, and common phrases (like in, on, at).'],
+      ['Synonyms and Antonyms', 'English Vocabulary', 95, 50, 'Finding words with the same meaning or the opposite meaning.'],
+      ['Commonly Confused Words', 'English Usage', 110, 50, 'Spotting the difference between look-alike or sound-alike words (like there vs. they\'re).'],
+      ['Vocabulary – Everyday Words & Meanings', 'English Vocabulary', 80, 50, 'Simple meanings of common daily words and names for people or places.'],
+      ['Force and Motion', 'Physics · Newton\'s Laws', 125, 50, 'Basic rules of how things move, stop, speed up, and slow down.'],
+      ['Work, Energy and Power', 'Physics', 140, 50, 'Simple ideas about energy, work done, and power in daily life.'],
+      ['Introduction to C Language', 'C Programming', 110, 50, 'Basic facts about C, who created it, and how C code runs.'],
+      ['Operators in C', 'C Programming', 140, 50, 'Basic math, comparison, and logic symbols used in C programs.'],
+      ['Variables and Constants', 'C Programming', 125, 50, 'How C stores changing values and fixed numbers in memory.']
+    ],
+    mid: [
+      ['Arrays C', 'C Programming', 200, 120, 'Storing lists of numbers in C and finding their values or memory locations.'],
+      ['Strings C', 'C Programming', 230, 120, 'Working with text and built-in word functions in C.'],
+      ['Heights and Distances', 'Trigonometry & Geometry', 260, 120, 'Finding the height of towers or length of shadows using angles.'],
+      ['Eigenvalues & Eigenvectors', 'Linear Algebra', 320, 120, 'Finding special numbers and directions linked to number grids (matrices).'],
+      ['Differentiation', 'Calculus', 290, 120, 'Finding how fast a math function changes at a given point.'],
+      ['Integration', 'Calculus', 320, 120, 'Finding the total area or reverse derivative of basic math functions.'],
+      ['Probability', 'Mathematics', 290, 120, 'Calculating the chances of outcomes with coins, dice, cards, and coloured balls.'],
+      ['Permutations & Combinations', 'Combinatorics', 290, 120, 'Counting how many ways people or items can be arranged or chosen.'],
+      ['Number Series', 'Quantitative Reasoning', 200, 120, 'Spotting the hidden number pattern to guess the next number in a list.'],
+      ['Conditional Statements (if, if-else) C programming', 'C Programming', 200, 120, 'Tracing how a C program makes decisions using if and else.'],
+      ['Loops (for, while, do-while – Basic)', 'C Programming', 230, 120, 'Counting how many times a C program repeats a task.'],
+      ['Arrays (1D – Basic) with 2D Basics', 'C Programming', 260, 120, 'Looping through number lists and tables (rows and columns) in C.'],
+      ['Functions (Basic Concept)', 'C Programming', 260, 120, 'How small reusable code blocks work and share data in C.'],
+      ['Deep Learning Basics', 'AI & Neural Networks', 320, 120, 'Simple concepts behind how neural networks learn and make predictions.'],
+      ['Basic Trigonometry', 'Mathematics', 230, 120, 'Basic triangle ratios (sin, cos, tan) and converting angles.']
+    ],
+    high: [
+      ['Basic Arithmetic', 'Quantitative Aptitude', 450, 250, 'Counting numbers that divide cleanly and finding leftovers (remainders).'],
+      ['BODMAS', 'Quantitative Aptitude', 450, 250, 'Solving multi-step math sums in the right order of brackets and operations.'],
+      ['LCM (Least Common Multiple)', 'Number System', 550, 250, 'Finding the smallest shared multiple to match up numbers or pack items equally.'],
+      ['HCF (Highest Common Factor)', 'Number System', 550, 250, 'Finding the biggest common number to divide items or fit square tiles evenly.'],
+      ['Simplification', 'Quantitative Aptitude', 450, 250, 'Quickly solving long number expressions with fractions, roots, and squares.'],
+      ['Fractions and Decimals', 'Number System', 500, 250, 'Adding and subtracting parts of a whole using fractions and decimals.'],
+      ['Square Roots and Cube Roots', 'Number System', 600, 250, 'Finding side lengths of squares and cubes from their area or volume.'],
+      ['Divisibility Rules', 'Number System', 500, 250, 'Quick tricks to check if a big number divides cleanly by 3, 4, or 11.'],
+      ['Prime Numbers', 'Number System', 500, 250, 'Breaking numbers down into prime factors and counting their divisors.'],
+      ['Remainder Theorem Basic Problems', 'Number Theory', 650, 250, 'Quick shortcuts to find what is left over after dividing big powers.'],
+      ['Time and Work', 'Applied Arithmetic', 650, 250, 'Calculating how fast workers finish a job alone or together.'],
+      ['Ratio and Proportion', 'Applied Arithmetic', 600, 250, 'Comparing quantities and splitting a total amount into shares.'],
+      ['Average', 'Applied Arithmetic', 550, 250, 'Finding the middle value when numbers change or calculating round-trip speed.'],
+      ['Profit and Loss', 'Commercial Math', 650, 250, 'Working out cost price, discounts, and profit percentages in buying and selling.'],
+      ['Simple Interest', 'Commercial Math', 600, 250, 'Finding the starting money (principal) from interest earned over time.']
+    ]
+  };
+
+  var STORE_KEY = 'topic-auction-v2';
+  var levelOf = {};
+  LEVELS.forEach(function (l) { levelOf[l.key] = l; });
+
+  var fmt = function (n) { return Number(n).toLocaleString('en-IN'); };
+  var fmtVP4 = function (n) { return Number(n).toFixed(4); };
+  var fmtVP = function (n) {
+    var r = Math.round(Number(n) * 10000) / 10000;
+    if (Number.isInteger(r)) return fmt(r);
+    return Number(r).toFixed(4);
+  };
+  var fmtMs4 = function (ms) {
+    var units = Math.max(0, Math.round(Number(ms) * 10)); // 1 unit = 0.0001s (100 microsec)
+    var totalSec = Math.floor(units / 10000);
+    var frac4 = String(units % 10000).padStart(4, '0');
+    var mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+    var secs = String(totalSec % 60).padStart(2, '0');
+    return mins + ':' + secs + '.' + frac4;
+  };
+  var fmtSec4 = function (ms) {
+    return (Math.max(0, Number(ms)) / 1000).toFixed(4) + ' s';
+  };
+  var esc = function (s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  var $ = function (s) { return document.querySelector(s); };
+
+  function buildDefaultLots() {
+    var map = {};
+    LEVELS.forEach(function (lv) {
+      DEFAULT_CATALOG[lv.key].forEach(function (row, idx) {
+        var id = lv.code + (idx + 1);
+        map[id] = { id: id, level: lv.key, name: row[0], scope: row[1], vp: row[2], base: row[3], desc: row[4] || '' };
+      });
+    });
+    return map;
+  }
+
+  function shuffleArray(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  function freshOrders() {
+    var ord = {};
+    LEVELS.forEach(function (lv) {
+      var ids = [];
+      for (var i = 1; i <= DEFAULT_CATALOG[lv.key].length; i++) ids.push(lv.code + i);
+      ord[lv.key] = shuffleArray(ids);
+    });
+    return ord;
+  }
+
+  function defaultTeams(count) {
+    var list = [];
+    for (var i = 0; i < count; i++) list.push('Group ' + (i + 1));
+    return list;
+  }
+
+  var CONTEST_MS = 90 * 60 * 1000;
+  function freshContest() {
+    return { durationMs: CONTEST_MS, elapsedBeforeMs: 0, startedEpochMs: null, running: false, submissions: {} };
+  }
+  function freshState() {
+    var order = freshOrders();
+    var revealed = {};
+    revealed[order.easy[0]] = true;
+    return {
+      groupCount: 6,
+      purse: 1000,
+      teams: defaultTeams(15),
+      leftoverMode: 'div25', // 'div25' (rem/25, 4 dec) | 'bonus10' (rem/10) | 'tiebreak'
+      strictRounds: true,
+      enforceCaps: true,
+      lastPersonMode: false,
+      blind: true,
+      theme: 'auto',
+      lots: buildDefaultLots(),
+      order: order,
+      revealed: revealed,
+      sales: {},
+      passes: {},
+      contest: freshContest()
+    };
+  }
+
+  function loadState() {
+    var f = freshState();
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return f;
+      var s = JSON.parse(raw);
+      if (Number.isInteger(s.groupCount) && s.groupCount >= 2 && s.groupCount <= 15) f.groupCount = s.groupCount;
+      if (typeof s.purse === 'number' && s.purse > 0) f.purse = Math.floor(s.purse);
+      if (Array.isArray(s.teams)) {
+        for (var i = 0; i < 15; i++) {
+          if (typeof s.teams[i] === 'string' && s.teams[i].trim()) f.teams[i] = s.teams[i].trim().slice(0, 26);
+        }
+      }
+      if (s.leftoverMode === 'div25' || s.leftoverMode === 'bonus10' || s.leftoverMode === 'tiebreak') f.leftoverMode = s.leftoverMode;
+      else if (s.leftoverMode === 'bonus') f.leftoverMode = 'div25';
+      if (typeof s.strictRounds === 'boolean') f.strictRounds = s.strictRounds;
+      if (typeof s.enforceCaps === 'boolean') f.enforceCaps = s.enforceCaps;
+      if (typeof s.lastPersonMode === 'boolean') f.lastPersonMode = s.lastPersonMode;
+      if (typeof s.blind === 'boolean') f.blind = s.blind;
+      if (s.theme === 'auto' || s.theme === 'light' || s.theme === 'dark') f.theme = s.theme;
+
+      if (s.lots && typeof s.lots === 'object') {
+        Object.keys(f.lots).forEach(function (id) {
+          var l = s.lots[id];
+          if (!l) return;
+          if (typeof l.name === 'string' && l.name.trim()) f.lots[id].name = l.name.trim().slice(0, 80);
+          if (typeof l.scope === 'string' && l.scope.trim()) f.lots[id].scope = l.scope.trim().slice(0, 40);
+          if (typeof l.desc === 'string' && l.desc.trim()) f.lots[id].desc = l.desc.trim().slice(0, 220);
+          if (typeof l.vp === 'number' && Number.isFinite(l.vp) && l.vp > 0) f.lots[id].vp = Math.floor(l.vp);
+        });
+      }
+
+      if (s.order && typeof s.order === 'object') {
+        LEVELS.forEach(function (lv) {
+          var expectedIds = DEFAULT_CATALOG[lv.key].map(function (_, idx) { return lv.code + (idx + 1); });
+          var arr = s.order[lv.key];
+          if (Array.isArray(arr) && arr.length === expectedIds.length) {
+            var seen = {};
+            var ok = arr.every(function (id) {
+              if (!f.lots[id] || f.lots[id].level !== lv.key || seen[id]) return false;
+              seen[id] = true;
+              return true;
+            });
+            if (ok) f.order[lv.key] = arr.slice();
+          }
+        });
+      }
+
+      if (s.revealed && typeof s.revealed === 'object') {
+        f.revealed = {};
+        Object.keys(s.revealed).forEach(function (id) {
+          if (f.lots[id] && s.revealed[id]) f.revealed[id] = true;
+        });
+      }
+      if (Object.keys(f.revealed).length === 0) f.revealed[f.order.easy[0]] = true;
+
+      if (s.sales && typeof s.sales === 'object') {
+        Object.keys(s.sales).forEach(function (id) {
+          var v = s.sales[id];
+          if (f.lots[id] && v && Number.isInteger(v.team) && v.team >= 0 && v.team < f.groupCount && Number.isFinite(v.price)) {
+            f.sales[id] = { team: v.team, price: Math.floor(v.price) };
+            f.revealed[id] = true;
+          }
+        });
+      }
+
+      if (s.passes && typeof s.passes === 'object') {
+        Object.keys(s.passes).forEach(function (id) {
+          if (f.lots[id] && s.passes[id] && !f.sales[id]) {
+            f.passes[id] = true;
+            f.revealed[id] = true;
+          }
+        });
+      }
+      if (s.contest && typeof s.contest === 'object') {
+        if (typeof s.contest.elapsedBeforeMs === 'number' && Number.isFinite(s.contest.elapsedBeforeMs) && s.contest.elapsedBeforeMs >= 0) {
+          f.contest.elapsedBeforeMs = Math.min(CONTEST_MS, s.contest.elapsedBeforeMs);
+        }
+        if (typeof s.contest.running === 'boolean' && s.contest.running && typeof s.contest.startedEpochMs === 'number') {
+          var gap = Math.max(0, Date.now() - s.contest.startedEpochMs);
+          f.contest.elapsedBeforeMs = Math.min(CONTEST_MS, f.contest.elapsedBeforeMs + gap);
+          if (f.contest.elapsedBeforeMs < CONTEST_MS) {
+            f.contest.running = true;
+            f.contest.startedEpochMs = Date.now();
+          }
+        }
+        if (s.contest.submissions && typeof s.contest.submissions === 'object') {
+          Object.keys(s.contest.submissions).forEach(function (k) {
+            var idx = Number(k);
+            var sub = s.contest.submissions[k];
+            if (Number.isInteger(idx) && idx >= 0 && idx < f.groupCount && sub && typeof sub.elapsedMs === 'number' && typeof sub.remainingMs === 'number') {
+              f.contest.submissions[idx] = { elapsedMs: sub.elapsedMs, remainingMs: sub.remainingMs };
+            }
+          });
+        }
+      }
+    } catch (e) { /* storage unavailable: start fresh */ }
+    return f;
+  }
+
+  var state = loadState();
+
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+  }
+
+  /* ---------- helpers over ordered lots ---------- */
+  function activeTeams() { return state.teams.slice(0, state.groupCount); }
+  function orderedLots(level) {
+    return state.order[level].map(function (id, idx) {
+      var l = state.lots[id];
+      return {
+        id: l.id, level: l.level, name: l.name, scope: l.scope, desc: l.desc || '', vp: l.vp, base: l.base,
+        pos: idx + 1,
+        no: levelOf[l.level].code + '-' + String(idx + 1).padStart(2, '0')
+      };
+    });
+  }
+  function allOrderedLots() {
+    return orderedLots('easy').concat(orderedLots('mid'), orderedLots('high'));
+  }
+  function lotView(id) {
+    var baseLot = state.lots[id];
+    if (!baseLot) return null;
+    var idx = state.order[baseLot.level].indexOf(id);
+    return {
+      id: baseLot.id, level: baseLot.level, name: baseLot.name, scope: baseLot.scope, desc: baseLot.desc || '',
+      vp: baseLot.vp, base: baseLot.base,
+      pos: idx + 1,
+      no: levelOf[baseLot.level].code + '-' + String(idx + 1).padStart(2, '0')
+    };
+  }
+
+  /* ---------- auction rules ---------- */
+  function salesOf(ti) {
+    return allOrderedLots().filter(function (l) { return state.sales[l.id] && state.sales[l.id].team === ti; });
+  }
+  function ownedLevel(ti, level) {
+    return salesOf(ti).filter(function (l) { return l.level === level; })[0] || null;
+  }
+  function spent(ti) {
+    return salesOf(ti).reduce(function (a, l) { return a + state.sales[l.id].price; }, 0);
+  }
+  function left(ti) { return state.purse - spent(ti); }
+  function projectVP(ti) {
+    return salesOf(ti).reduce(function (a, l) { return a + l.vp; }, 0);
+  }
+  function bonusVP(ti) {
+    if (state.leftoverMode === 'tiebreak') return 0;
+    var div = state.leftoverMode === 'bonus10' ? 10 : 25;
+    return Math.round((left(ti) / div) * 10000) / 10000;
+  }
+  function totalVP(ti) {
+    return Math.round((projectVP(ti) + bonusVP(ti)) * 10000) / 10000;
+  }
+  function lackingTeams(level) {
+    var list = [];
+    for (var t = 0; t < state.groupCount; t++) if (!ownedLevel(t, level)) list.push(t);
+    return list;
+  }
+  function teamsLacking(level) { return lackingTeams(level).length; }
+  function tierClosed(level) { return teamsLacking(level) === 0; }
+  function liveLevel() {
+    for (var i = 0; i < LEVELS.length; i++) if (!tierClosed(LEVELS[i].key)) return LEVELS[i].key;
+    return null;
+  }
+  function setsComplete() {
+    var n = 0;
+    for (var t = 0; t < state.groupCount; t++) if (salesOf(t).length === LEVELS.length) n++;
+    return n;
+  }
+  function worstCase(level) {
+    var m = teamsLacking(level);
+    var open = orderedLots(level).filter(function (l) { return !state.sales[l.id]; }).map(function (l) { return l.base; }).sort(function (a, b) { return a - b; });
+    return open[Math.max(0, Math.min(m, open.length) - 1)] || levelOf[level].base;
+  }
+  function reserve(ti, exclude) {
+    return LEVELS.reduce(function (a, lv) {
+      return a + ((lv.key === exclude || ownedLevel(ti, lv.key)) ? 0 : worstCase(lv.key));
+    }, 0);
+  }
+  function maxBid(ti, level) {
+    var raw = left(ti) - reserve(ti, level);
+    if (state.enforceCaps && levelOf[level] && levelOf[level].cap) {
+      return Math.min(raw, levelOf[level].cap);
+    }
+    return raw;
+  }
+  function minPurse() {
+    var m = 0;
+    for (var t = 0; t < state.groupCount; t++) m = Math.max(m, spent(t) + reserve(t, null));
+    return m;
+  }
+  function unpassedOpenLots(level) {
+    return orderedLots(level).filter(function (l) { return !state.sales[l.id] && !state.passes[l.id]; });
+  }
+  function canPassInTier(level) {
+    return unpassedOpenLots(level).length > teamsLacking(level);
+  }
+  function isRevealed(lot) {
+    return !state.blind || Boolean(state.revealed[lot.id]) || Boolean(state.sales[lot.id]) || Boolean(state.passes[lot.id]) || tierClosed(lot.level);
+  }
+
+  /* Bidding increments: <=150: +10, 150-400: +25, >400: +50 */
+  function stepUpFor(amt) {
+    if (amt < 150) return 10;
+    if (amt < 400) return 25;
+    return 50;
+  }
+  function stepDownFor(amt) {
+    if (amt <= 150) return 10;
+    if (amt <= 400) return 25;
+    return 50;
+  }
+  function nextStepUp(amt) { return amt + stepUpFor(amt); }
+  function nextStepDown(amt, minBase) {
+    var next;
+    if (amt > 400 && amt < 450) next = 400;
+    else if (amt > 150 && amt < 175) next = 150;
+    else next = amt - stepDownFor(amt);
+    return Math.max(minBase, next);
+  }
+
+  /* Standings ranking */
+  function rankedIndices() {
+    var idxs = [];
+    for (var i = 0; i < state.groupCount; i++) idxs.push(i);
+    idxs.sort(function (a, b) {
+      var diff = totalVP(b) - totalVP(a);
+      if (Math.abs(diff) > 0.00001) return diff;
+      var cDiff = left(b) - left(a);
+      if (cDiff !== 0) return cDiff;
+      var sDiff = salesOf(b).length - salesOf(a).length;
+      if (sDiff !== 0) return sDiff;
+      return a - b;
+    });
+    return idxs;
+  }
+  function rankMap() {
+    var r = rankedIndices();
+    var map = {};
+    for (var i = 0; i < r.length; i++) {
+      if (i > 0 && Math.abs(totalVP(r[i]) - totalVP(r[i - 1])) < 0.00001 && left(r[i]) === left(r[i - 1])) {
+        map[r[i]] = map[r[i - 1]];
+      } else {
+        map[r[i]] = i + 1;
+      }
+    }
+    return map;
+  }
+
+  /* Pick initial active lot */
+  function findInitialLot() {
+    var live = liveLevel() || 'high';
+    var open = unpassedOpenLots(live);
+    if (open.length) {
+      var revOpen = open.filter(function (l) { return state.revealed[l.id]; });
+      return (revOpen[0] || open[0]).id;
+    }
+    return state.order[live][0];
+  }
+
+  var initialId = findInitialLot();
+  var initialLot = lotView(initialId);
+  var ui = {
+    level: initialLot.level,
+    lotId: initialId,
+    team: null,
+    amount: initialLot.base,
+    sort: 'order', // 'order' | 'rank'
+    winSort: 'rank', // 'rank' | 'order' | 'submit'
+    page: (typeof window !== 'undefined' && window.location && window.location.hash === '#winner') ? 'winner' : 'auction',
+    tvControls: true,
+    tvView: 'stage', // 'stage' | 'standings' | 'board'
+    tvHold: false,
+    bidLog: []
+  };
+
+  /* ---------- 90-Minute High-Precision Contest Timer ---------- */
+  var perfAnchor = null;
+  var contestRaf = null;
+  function perfNow() {
+    return (typeof performance !== 'undefined' && typeof performance.now === 'function') ? performance.now() : Date.now();
+  }
+  function getContestElapsedMs() {
+    var c = state.contest;
+    if (!c.running) return Math.min(c.durationMs, Math.max(0, c.elapsedBeforeMs));
+    var nowP = perfNow();
+    if (perfAnchor === null) perfAnchor = nowP;
+    var el = c.elapsedBeforeMs + (nowP - perfAnchor);
+    if (el >= c.durationMs) {
+      c.elapsedBeforeMs = c.durationMs;
+      c.running = false;
+      c.startedEpochMs = null;
+      perfAnchor = null;
+      save();
+      return c.durationMs;
+    }
+    return Math.max(0, el);
+  }
+  function getContestRemainingMs() {
+    return Math.max(0, state.contest.durationMs - getContestElapsedMs());
+  }
+  function syncContestTimerDOM() {
+    var elMs = getContestElapsedMs();
+    var remMs = Math.max(0, state.contest.durationMs - elMs);
+    var remText = fmtMs4(remMs);
+    var elText = fmtMs4(elMs);
+    var urgent = remMs <= 300000; // <= 5 min
+    document.querySelectorAll('[data-timer90-rem]').forEach(function (node) {
+      node.textContent = remText;
+      if (node.classList) {
+        if (urgent) node.classList.add('urgent');
+        else node.classList.remove('urgent');
+      }
+    });
+    document.querySelectorAll('[data-timer90-el]').forEach(function (node) {
+      node.textContent = elText;
+    });
+  }
+  function stopContestLoop() {
+    if (contestRaf !== null) {
+      if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(contestRaf);
+      else clearInterval(contestRaf);
+      contestRaf = null;
+    }
+  }
+  function ensureContestLoop() {
+    if (!state.contest.running) { stopContestLoop(); return; }
+    if (contestRaf !== null) return;
+    if (typeof requestAnimationFrame === 'function') {
+      var tick = function () {
+        syncContestTimerDOM();
+        if (state.contest.running) contestRaf = requestAnimationFrame(tick);
+        else contestRaf = null;
+      };
+      contestRaf = requestAnimationFrame(tick);
+    } else {
+      contestRaf = setInterval(syncContestTimerDOM, 50);
+    }
+  }
+  function startContestTimer() {
+    if (state.contest.running) return;
+    if (state.contest.elapsedBeforeMs >= state.contest.durationMs) return;
+    perfAnchor = perfNow();
+    state.contest.startedEpochMs = Date.now();
+    state.contest.running = true;
+    ensureContestLoop();
+    renderAll();
+  }
+  function pauseContestTimer() {
+    if (!state.contest.running) return;
+    state.contest.elapsedBeforeMs = getContestElapsedMs();
+    state.contest.running = false;
+    state.contest.startedEpochMs = null;
+    perfAnchor = null;
+    stopContestLoop();
+    renderAll();
+  }
+  function resetContestTimer(clearSubs) {
+    stopContestLoop();
+    perfAnchor = null;
+    state.contest.elapsedBeforeMs = 0;
+    state.contest.running = false;
+    state.contest.startedEpochMs = null;
+    if (clearSubs) state.contest.submissions = {};
+    renderAll();
+  }
+  function submitGroup(ti) {
+    var elMs = getContestElapsedMs();
+    var remMs = Math.max(0, state.contest.durationMs - elMs);
+    state.contest.submissions[ti] = { elapsedMs: elMs, remainingMs: remMs };
+    toast(state.teams[ti] + ' submitted at ' + fmtMs4(elMs) + ' (' + fmtMs4(remMs) + ' left)');
+    renderAll();
+  }
+  function unsubmitGroup(ti) {
+    delete state.contest.submissions[ti];
+    renderAll();
+  }
+  function setPage(p) {
+    ui.page = (p === 'winner') ? 'winner' : 'auction';
+    if (typeof window !== 'undefined' && window.location) {
+      var targetHash = ui.page === 'winner' ? '#winner' : '#auction';
+      if (window.location.hash !== targetHash) window.location.hash = targetHash;
+    }
+    renderPageVisibility();
+    if (ui.page === 'winner') renderWinnerPage();
+  }
+  function renderPageVisibility() {
+    var isWin = ui.page === 'winner';
+    var av = $('#auction-view');
+    var wp = $('#winner-page');
+    var wb = $('#winner-page-btn');
+    var bb = $('#back-auction-btn');
+    if (av) av.hidden = isWin;
+    if (wp) wp.hidden = !isWin;
+    if (wb) wb.hidden = isWin;
+    if (bb) bb.hidden = !isWin;
+  }
+  var tvTimer = { duration: 30, left: 30, running: false, id: null, callout: '' };
+
+  function stopTVTimer() {
+    if (tvTimer.id) { clearInterval(tvTimer.id); tvTimer.id = null; }
+    tvTimer.running = false;
+  }
+  function resetLotSession() {
+    stopTVTimer();
+    tvTimer.left = tvTimer.duration;
+    tvTimer.callout = '';
+    ui.bidLog = [];
+  }
+  function pushBidLog(teamIdx, amt) {
+    if (!Number.isInteger(amt)) return;
+    var last = ui.bidLog[ui.bidLog.length - 1];
+    if (last && last.team === teamIdx && last.amount === amt) return;
+    ui.bidLog.push({ team: teamIdx, amount: amt });
+    if (ui.bidLog.length > 15) ui.bidLog.shift();
+  }
+  function fmtClock(sec) {
+    var s = Math.max(0, Math.floor(sec));
+    var mm = String(Math.floor(s / 60)).padStart(2, '0');
+    var ss = String(s % 60).padStart(2, '0');
+    return mm + ':' + ss;
+  }
+  function syncTimerDOM() {
+    var clk = $('#tv-timer-clock');
+    var bar = $('#tv-timer-bar');
+    if (clk) {
+      clk.textContent = tvTimer.left <= 0 ? 'TIME UP' : fmtClock(tvTimer.left);
+      clk.className = 'tv-timer-clock' + (tvTimer.left <= 5 ? ' urgent' : '');
+    }
+    if (bar) {
+      var pct = tvTimer.duration > 0 ? Math.max(0, Math.min(100, (tvTimer.left / tvTimer.duration) * 100)) : 0;
+      bar.style.width = pct + '%';
+      bar.className = 'tv-timer-bar' + (tvTimer.left <= 5 ? ' urgent' : '');
+    }
+  }
+  function startTVTimer() {
+    if (tvTimer.running) return;
+    if (tvTimer.left <= 0) tvTimer.left = tvTimer.duration;
+    tvTimer.running = true;
+    tvTimer.id = setInterval(function () {
+      if (tvTimer.left > 0) tvTimer.left--;
+      if (tvTimer.left <= 0) stopTVTimer();
+      syncTimerDOM();
+    }, 1000);
+  }
+
+  /* ---------- Last Person Mode: Timed Escalating Price Auction ---------- */
+  var lastAuction = {
+    lotId: null,
+    level: null,
+    team: null,
+    openPrice: 0,
+    escalated30: 0,
+    maxCap: 0,
+    categoryCap: 0,
+    durationSec: 30,
+    leftSec: 30,
+    elapsedSec: 0,
+    currentPrice: 0,
+    running: false,
+    id: null
+  };
+
+  function lastPersonPricing(level, teamIdx) {
+    var cap = levelOf[level].cap;
+    var rawMax = (teamIdx !== null && teamIdx !== undefined)
+      ? Math.max(levelOf[level].base, left(teamIdx) - reserve(teamIdx, level))
+      : cap;
+    var maxCap = Math.min(cap, rawMax);
+    var openPrice = Math.min(maxCap, Math.round(cap * 0.70));
+    var escalated30 = Math.min(maxCap, openPrice + 30);
+    return { openPrice: openPrice, escalated30: escalated30, maxCap: maxCap, categoryCap: cap };
+  }
+
+  function stopLastAuctionClock() {
+    if (lastAuction.id) { clearInterval(lastAuction.id); lastAuction.id = null; }
+    lastAuction.running = false;
+  }
+
+  function clearLastAuction() {
+    stopLastAuctionClock();
+    lastAuction.lotId = null;
+    lastAuction.level = null;
+    lastAuction.team = null;
+  }
+
+  function lastAuctionScheduleText() {
+    if (!lastAuction.lotId) return '';
+    if (lastAuction.leftSec <= 1) return 'Deadline next second → Auto-sells at ' + fmt(lastAuction.maxCap) + ' Cr';
+    var secToNext = 2 - (lastAuction.elapsedSec % 2);
+    var nextP = Math.min(lastAuction.escalated30, lastAuction.currentPrice + 2);
+    return '+2 Cr in ' + secToNext + 's (' + fmt(nextP) + ' Cr) · 30s Cap ' + fmt(lastAuction.maxCap) + ' Cr';
+  }
+
+  function syncLastAuctionDOM() {
+    var urgent = lastAuction.leftSec <= 5;
+    var clkText = lastAuction.leftSec <= 0 ? '00:00' : fmtClock(lastAuction.leftSec);
+    var priceHtml = fmt(lastAuction.currentPrice) + ' <span>Cr</span>';
+    var acceptText = 'Accept & Buy (' + fmt(lastAuction.currentPrice) + ' Cr)';
+    var pct = lastAuction.durationSec > 0 ? Math.max(0, Math.min(100, (lastAuction.leftSec / lastAuction.durationSec) * 100)) : 0;
+    var nextText = lastAuctionScheduleText();
+
+    ['lp-clock', 'tv-lp-clock', 'top-lp-clock', 'card-lp-clock'].forEach(function (id) {
+      var el = $('#' + id);
+      if (el) {
+        el.textContent = clkText;
+        if (id !== 'card-lp-clock') el.className = 'lp-clock' + (urgent ? ' urgent' : '');
+      }
+    });
+    ['lp-price', 'tv-lp-price', 'top-lp-price', 'card-lp-price'].forEach(function (id) {
+      var el = $('#' + id);
+      if (el) {
+        if (id === 'card-lp-price') el.textContent = fmt(lastAuction.currentPrice) + ' Cr';
+        else el.innerHTML = priceHtml;
+      }
+    });
+    ['lp-bar', 'tv-lp-bar', 'top-lp-bar'].forEach(function (id) {
+      var el = $('#' + id);
+      if (el) {
+        el.style.width = pct + '%';
+        el.className = 'lp-bar' + (urgent ? ' urgent' : '');
+      }
+    });
+    ['lp-next-tick', 'tv-lp-next-tick', 'top-lp-next-tick'].forEach(function (id) {
+      var el = $('#' + id);
+      if (el) el.textContent = nextText;
+    });
+    ['lp-accept-btn', 'tv-lp-accept-btn', 'top-lp-accept-btn'].forEach(function (id) {
+      var el = $('#' + id);
+      if (el) el.textContent = acceptText;
+    });
+  }
+
+  function finalizeLastAuction(price, isTimeout) {
+    var lot = lotView(lastAuction.lotId);
+    var ti = lastAuction.team;
+    var escP = lastAuction.escalated30;
+    clearLastAuction();
+    if (!lot || ti === null || ti === undefined || state.sales[lot.id]) return;
+    delete state.passes[lot.id];
+    state.revealed[lot.id] = true;
+    state.sales[lot.id] = { team: ti, price: price };
+    ui.team = null;
+    ui.amount = lot.base;
+    resetLotSession();
+    if (isTimeout) {
+      toast('30s Expired (' + fmt(escP) + ' → ' + fmt(price) + ' Cr cap)! Auto-sold ' + lot.name + ' to ' + state.teams[ti] + '.');
+    } else {
+      toast('Accepted! ' + lot.name + ' sold to ' + state.teams[ti] + ' for ' + fmt(price) + ' Cr.');
+    }
+    renderAll();
+  }
+
+  function tickLastAuction() {
+    if (!state.lastPersonMode || !lastAuction.running || !lastAuction.lotId || state.sales[lastAuction.lotId] || lastAuction.team === null || ownedLevel(lastAuction.team, lastAuction.level)) {
+      clearLastAuction();
+      renderAll();
+      return;
+    }
+    lastAuction.elapsedSec += 1;
+    lastAuction.leftSec = Math.max(0, lastAuction.durationSec - lastAuction.elapsedSec);
+    if (lastAuction.elapsedSec >= lastAuction.durationSec) {
+      lastAuction.currentPrice = lastAuction.maxCap;
+      finalizeLastAuction(lastAuction.maxCap, true);
+      return;
+    }
+    var ticks = Math.floor(lastAuction.elapsedSec / 2);
+    lastAuction.currentPrice = Math.min(lastAuction.maxCap, lastAuction.openPrice + ticks * 2);
+    ui.amount = lastAuction.currentPrice;
+    syncLastAuctionDOM();
+  }
+
+  function startLastAuctionClock() {
+    if (lastAuction.running || !lastAuction.lotId || lastAuction.leftSec <= 0) return;
+    lastAuction.running = true;
+    lastAuction.id = setInterval(tickLastAuction, 1000);
+  }
+
+  function activateLastAuction(lot, autoStart, preferredTeam) {
+    if (!lot || state.sales[lot.id]) return false;
+    if (state.passes[lot.id]) delete state.passes[lot.id];
+    var lacking = lackingTeams(lot.level);
+    if (!lacking.length) return false;
+    var ti = (preferredTeam !== undefined && preferredTeam !== null && lacking.indexOf(preferredTeam) !== -1)
+      ? preferredTeam
+      : lacking[lacking.length - 1];
+    stopLastAuctionClock();
+    stopTVTimer();
+    var p = lastPersonPricing(lot.level, ti);
+    state.revealed[lot.id] = true;
+    lastAuction.lotId = lot.id;
+    lastAuction.level = lot.level;
+    lastAuction.team = ti;
+    lastAuction.openPrice = p.openPrice;
+    lastAuction.escalated30 = p.escalated30;
+    lastAuction.maxCap = p.maxCap;
+    lastAuction.categoryCap = p.categoryCap;
+    lastAuction.durationSec = 30;
+    lastAuction.leftSec = 30;
+    lastAuction.elapsedSec = 0;
+    lastAuction.currentPrice = p.openPrice;
+    ui.level = lot.level;
+    ui.lotId = lot.id;
+    ui.team = ti;
+    ui.amount = p.openPrice;
+    if (autoStart !== false) startLastAuctionClock();
+    return true;
+  }
+
+  function maybeLaunchLastPersonForLevel(level, forceReplaceCurrent) {
+    if (!state.lastPersonMode) return false;
+    var lacking = lackingTeams(level);
+    if (lacking.length !== 1) return false;
+    if (state.strictRounds && liveLevel() && level !== liveLevel()) return false;
+    var cur = lotView(ui.lotId);
+    var canReuse = !forceReplaceCurrent && cur && cur.level === level && !state.sales[cur.id] && !state.passes[cur.id];
+    var target = canReuse ? cur : (unpassedOpenLots(level)[0] || orderedLots(level).filter(function (l) { return !state.sales[l.id]; })[0]);
+    if (!target) return false;
+    return activateLastAuction(target, true, lacking[0]);
+  }
+
+  function setLastPersonMode(enabled) {
+    state.lastPersonMode = Boolean(enabled);
+    if (!state.lastPersonMode) {
+      clearLastAuction();
+      toast('Normal Ascending Auction mode restored.');
+      renderAll();
+      return;
+    }
+    var cur = lotView(ui.lotId);
+    if (lastAuction.running && cur && lastAuction.lotId === cur.id && !state.sales[cur.id] && lastAuction.team !== null && !ownedLevel(lastAuction.team, cur.level)) {
+      toast('Last Person Mode active for ' + state.teams[lastAuction.team] + '.');
+      renderAll();
+      return;
+    }
+    var curOk = cur && !tierClosed(cur.level) && !(state.strictRounds && liveLevel() && cur.level !== liveLevel());
+    var targetLv = curOk ? cur.level : liveLevel();
+    if (!targetLv) {
+      toast('All rounds are already complete!');
+      renderAll();
+      return;
+    }
+    var lacking = lackingTeams(targetLv);
+    if (!lacking.length) {
+      toast('All groups already bought in ' + levelOf[targetLv].label + '.');
+      renderAll();
+      return;
+    }
+    var targetLot = (cur && cur.level === targetLv && !state.sales[cur.id] && !state.passes[cur.id])
+      ? cur
+      : (unpassedOpenLots(targetLv)[0] || orderedLots(targetLv).filter(function (l) { return !state.sales[l.id]; })[0]);
+    if (!targetLot) {
+      toast('No unsold topic left in ' + levelOf[targetLv].label + '.');
+      renderAll();
+      return;
+    }
+    var lastTeam = lacking[lacking.length - 1];
+    if (activateLastAuction(targetLot, true, lastTeam)) {
+      if (ui.tvView !== 'stage') ui.tvView = 'stage';
+      toast('Last Person Mode: ' + state.teams[lastAuction.team] + ' selected at ' + fmt(lastAuction.openPrice) + ' Cr · 30s countdown started!');
+      renderAll();
+      return;
+    }
+    renderAll();
+  }
+
+  function isLastAuctionActiveFor(lot) {
+    return Boolean(state.lastPersonMode && lot && lastAuction.lotId === lot.id && !state.sales[lot.id] && lastAuction.team !== null && !ownedLevel(lastAuction.team, lot.level));
+  }
+
+  function validate() {
+    var lot = lotView(ui.lotId);
+    if (!lot || state.sales[lot.id] || tierClosed(lot.level)) return { ok: false, msg: '', tone: '' };
+    if (state.strictRounds && liveLevel() && lot.level !== liveLevel()) {
+      return { ok: false, msg: 'Finish ' + levelOf[liveLevel()].label + ' round before bidding in ' + levelOf[lot.level].label + '.', tone: 'warn' };
+    }
+    if (ui.team === null) return { ok: false, msg: 'Choose the winning group.', tone: '' };
+    if (ownedLevel(ui.team, lot.level)) return { ok: false, msg: state.teams[ui.team] + ' already won a ' + levelOf[lot.level].label + ' project.', tone: 'warn' };
+    var name = state.teams[ui.team], amt = ui.amount;
+    if (!Number.isInteger(amt)) return { ok: false, msg: 'Enter a valid winning bid.', tone: '' };
+    if (amt < lot.base) return { ok: false, msg: 'Bid must be at least base price (' + fmt(lot.base) + ' Cr).', tone: 'warn' };
+    var cap = levelOf[lot.level].cap;
+    if (state.enforceCaps && amt > cap) {
+      return { ok: false, msg: 'Bid exceeds the ' + levelOf[lot.level].label + ' tier cap of ' + fmt(cap) + ' Cr.', tone: 'warn' };
+    }
+    var max = maxBid(ui.team, lot.level);
+    if (amt > max) {
+      var reason = (state.enforceCaps && max === cap)
+        ? ('tier cap is ' + fmt(cap) + ' Cr')
+        : (fmt(reserve(ui.team, lot.level)) + ' Cr reserved for remaining tiers');
+      return {
+        ok: false,
+        msg: name + ' can bid at most ' + fmt(max) + ' Cr (' + reason + ').',
+        tone: 'warn'
+      };
+    }
+    return {
+      ok: true,
+      amount: amt,
+      msg: name + ' pays ' + fmt(amt) + ' Cr, keeps ' + fmt(left(ui.team) - amt) + ' Cr (+' + fmt(lot.vp) + ' VP).',
+      tone: 'ok'
+    };
+  }
+
+  function applyTheme() {
+    var root = document.documentElement;
+    root.setAttribute('data-theme', 'light');
+  }
+
+  /* ---------- rendering ---------- */
+  function chip(lv) { return '<span class="chip lv-' + lv.key + '"><i></i>' + lv.label + '</span>'; }
+
+  function renderProgress() {
+    var live = liveLevel();
+    var liveLabel = live ? ('R' + levelOf[live].round + ' · ' + levelOf[live].label) : 'Complete';
+    var roundSold = live ? (state.groupCount - teamsLacking(live)) : state.groupCount;
+    var totalTarget = state.groupCount * LEVELS.length;
+    $('#progress').innerHTML =
+      '<div class="cell"><span class="label">Live Round</span><b>' + liveLabel + '</b></div>' +
+      '<div class="cell"><span class="label">Round Sold</span><b>' + roundSold + ' <small style="font-size:16px;color:var(--fg-3)">/ ' + state.groupCount + '</small></b></div>' +
+      '<div class="cell"><span class="label">Total Sold</span><b>' + Object.keys(state.sales).length + ' <small style="font-size:16px;color:var(--fg-3)">/ ' + totalTarget + '</small></b></div>' +
+      '<div class="cell"><span class="label">Sets Completed</span><b>' + setsComplete() + ' <small style="font-size:16px;color:var(--fg-3)">/ ' + state.groupCount + '</small></b></div>';
+  }
+
+  function renderModeBar() {
+    $('#mode-blind').setAttribute('aria-pressed', String(state.blind));
+    $('#mode-open').setAttribute('aria-pressed', String(!state.blind));
+    $('#mode-normal').setAttribute('aria-pressed', String(!state.lastPersonMode));
+    $('#mode-last-person').setAttribute('aria-pressed', String(state.lastPersonMode));
+    $('#mode-note').textContent = (state.blind
+      ? 'Upcoming lots veiled until drawn.'
+      : 'All 45 shuffled projects and VPs visible.') +
+      (state.lastPersonMode ? ' Last Person Mode ON (70% open · +2 Cr/2s · 30s auto-cap).' : '');
+  }
+
+  function renderTabs() {
+    $('#tabs').innerHTML = LEVELS.map(function (lv) {
+      var done = state.groupCount - teamsLacking(lv.key);
+      return '<button class="tab lv-' + lv.key + '" role="tab" id="tab-' + lv.key + '" data-level="' + lv.key + '" aria-selected="' + (ui.level === lv.key) + '" tabindex="' + (ui.level === lv.key ? 0 : -1) + '">' +
+        '<span class="tab-name"><i></i>' + lv.label + '</span>' +
+        '<span class="tab-meta">Base ' + lv.base + ' Cr · ' + done + '/' + state.groupCount + ' sold</span></button>';
+    }).join('');
+  }
+
+  function renderBoard() {
+    var live = liveLevel();
+    $('#board').innerHTML = LEVELS.map(function (lv) {
+      var closed = tierClosed(lv.key);
+      var bought = state.groupCount - teamsLacking(lv.key);
+      var lots = orderedLots(lv.key);
+
+      var pips = activeTeams().map(function (n, ti) {
+        return '<span class="pip' + (ownedLevel(ti, lv.key) ? ' on' : '') + '" title="' + esc(n) + '"></span>';
+      }).join('');
+
+      /* Track how many of each sub-tier VP have been resolved (sold or passed) or revealed */
+      var vpTrack = lv.subtiers.map(function (vp) {
+        var matching = lots.filter(function (l) { return l.vp === vp; });
+        var resolvedCount = matching.filter(function (l) { return state.sales[l.id] || state.passes[l.id]; }).length;
+        var seenCount = matching.filter(function (l) { return isRevealed(l); }).length;
+        var label = closed
+          ? (vp + ' (' + matching.filter(function (l) { return state.sales[l.id]; }).length + '/' + matching.length + ' sold)')
+          : (state.blind ? (vp + ' (' + seenCount + '/' + matching.length + ' seen)') : (vp + ' ×' + (matching.length - resolvedCount)));
+        return '<span class="vp-pip' + (resolvedCount === matching.length ? ' done' : '') + '">' + label + '</span>';
+      }).join('');
+
+      var cards = lots.map(function (l) {
+        var sale = state.sales[l.id];
+        var passed = Boolean(state.passes[l.id]);
+        var revealed = isRevealed(l);
+
+        if (!revealed) {
+          return '<button type="button" class="lot sealed lv-' + l.level + '" data-lot="' + l.id + '" aria-pressed="' + (ui.lotId === l.id) + '">' +
+            '<span class="lot-no">' + l.no + '</span>' +
+            '<span class="lot-name">Sealed Lot · Click to reveal</span>' +
+            '<span class="lot-price"><span class="price-num" style="font-size:20px;color:var(--fg-3)">?</span><span class="price-label">VP hidden</span></span>' +
+            '<span class="lot-foot"><span>Base ' + l.base + ' Cr</span></span></button>';
+        }
+
+        var cls = 'lot lv-' + l.level + (sale ? ' sold' : (closed ? ' closed' : (passed ? ' passed' : '')));
+        var priceNum = sale ? fmt(sale.price) : fmt(l.base);
+        var priceLbl = sale ? 'sold for' : (closed ? 'closed' : (passed ? 'passed' : 'base price'));
+        var footExtra = sale
+          ? '<span class="sold-by">→ ' + esc(state.teams[sale.team]) + '</span>'
+          : (closed ? '<span>Unsold · Closed</span>' : (passed ? '<span>Passed</span>' : '<span>' + esc(l.scope) + '</span>'));
+
+        return '<button type="button" class="' + cls + '" data-lot="' + l.id + '" aria-pressed="' + (ui.lotId === l.id) + '">' +
+          '<span class="lot-no">' + l.no + '</span>' +
+          '<span class="lot-name">' + esc(l.name) + '</span>' +
+          '<span class="lot-price"><span class="price-num">' + priceNum + '</span><span class="price-label">' + priceLbl + '</span></span>' +
+          '<span class="lot-foot"><span class="vp-tag">' + l.vp + ' VP</span>' + footExtra + '</span></button>';
+      }).join('');
+
+      var statusBadge = closed
+        ? '<span class="badge-pill badge-closed">Closed (' + bought + '/' + state.groupCount + ')</span>'
+        : (live === lv.key ? '<span class="badge-pill badge-live">Live Round ' + lv.round + '</span>' : '<span class="badge-pill badge-closed">Round ' + lv.round + '</span>');
+
+      return '<section class="col lv-' + lv.key + (ui.level === lv.key ? ' is-active' : '') + '" aria-labelledby="col-' + lv.key + '">' +
+        '<div class="col-head">' +
+          '<div class="col-title"><h2 id="col-' + lv.key + '">' + lv.label + '</h2>' + statusBadge + '</div>' +
+          '<div class="col-meta"><span>Base <strong>' + lv.base + ' Cr</strong> · VP <strong>' + lv.vpRange + '</strong></span>' +
+          '<span class="pips" role="img" aria-label="' + bought + ' of ' + state.groupCount + ' groups bought">' + pips + '</span></div>' +
+          '<div class="vp-track" title="Sub-tier Victory Points distribution">' + vpTrack + '</div>' +
+        '</div>' +
+        '<div class="col-lots">' + cards + '</div></section>';
+    }).join('');
+  }
+
+  function renderDesk() {
+    var el = $('#desk');
+    var lot = lotView(ui.lotId);
+    if (!lot) {
+      el.innerHTML = '<div><h2>Bidding Desk</h2><p class="scope">Select any project from the board to start.</p></div>';
+      return;
+    }
+
+    var lv = levelOf[lot.level];
+    var sale = state.sales[lot.id];
+    var passed = Boolean(state.passes[lot.id]);
+    var closed = tierClosed(lot.level);
+    var revealed = isRevealed(lot);
+    var live = liveLevel();
+    var roundBlocked = state.strictRounds && live && lot.level !== live;
+
+    if (!revealed) {
+      el.innerHTML =
+        '<button type="button" class="btn only-narrow" data-act="to-board" style="align-self:flex-start">Back to board</button>' +
+        '<div class="lv-' + lot.level + '"><div class="desk-kicker"><span class="lot-no">' + lot.no + '</span>' + chip(lv) + '</div>' +
+        '<h2>Sealed Project</h2><p class="scope">Topic and Victory Points are hidden until revealed for bidding.</p></div>' +
+        '<dl class="facts"><div><dt>Base price</dt><dd>' + fmt(lot.base) + ' Cr</dd></div><div><dt>VP range</dt><dd>' + lv.vpRange + '</dd></div><div><dt>Round</dt><dd>' + lv.round + ' of 3</dd></div></dl>' +
+        (roundBlocked
+          ? '<div class="notice"><span><strong>Round ' + levelOf[live].round + ' (' + levelOf[live].label + ')</strong> is currently live. Finish it before drawing from ' + lv.label + '.</span>' +
+            '<div class="row"><button type="button" class="btn primary" data-act="go-live">Go to Live Round</button>' +
+            '<button type="button" class="btn" data-act="reveal">Reveal anyway</button></div></div>'
+          : '<button type="button" class="sell" data-act="reveal">Reveal &amp; Open Bidding</button>');
+      return;
+    }
+
+    var head =
+      '<button type="button" class="btn only-narrow" data-act="to-board" style="align-self:flex-start">Back to board</button>' +
+      '<div class="lv-' + lot.level + '"><div class="desk-kicker"><span class="lot-no">' + lot.no + '</span>' + chip(lv) +
+      '<span class="vp-hero">' + lot.vp + ' VP</span></div>' +
+      '<h2>' + esc(lot.name) + '</h2><p class="scope">' + esc(lot.scope) + ' · Lot ' + lot.pos + ' of 15</p>' +
+      (lot.desc ? '<p class="desk-desc">' + esc(lot.desc) + '</p>' : '') + '</div>' +
+      '<dl class="facts"><div><dt>Base price</dt><dd>' + fmt(lot.base) + ' Cr</dd></div><div><dt>Value</dt><dd>' + lot.vp + ' VP</dd></div><div><dt>Round</dt><dd>' + lv.round + ' of 3</dd></div></dl>';
+
+    var body;
+    if (sale) {
+      var over = sale.price - lot.base;
+      var nextBtnText = closed
+        ? (live ? 'Start Round ' + levelOf[live].round + ': ' + levelOf[live].label : 'Auction Complete')
+        : 'Draw Next Lot';
+      body =
+        '<div class="desk-box lv-' + lot.level + '">' +
+          '<p class="who">Sold to <strong>' + esc(state.teams[sale.team]) + '</strong> · +' + lot.vp + ' VP</p>' +
+          '<p class="sold-price">' + fmt(sale.price) + ' Cr</p>' +
+          '<p class="who">' + (over > 0 ? fmt(over) + ' Cr above base price' : 'Sold at base price') + '</p>' +
+        '</div>' +
+        '<div class="row">' +
+          (live ? '<button type="button" class="btn primary" data-act="next">' + nextBtnText + '</button>' : '') +
+          '<button type="button" class="btn" data-act="undo">Undo sale</button>' +
+        '</div>';
+    } else if (closed) {
+      body =
+        '<div class="desk-box neutral">' +
+          '<p class="who"><strong>Closed (Unsold)</strong></p>' +
+          '<p class="who">All ' + state.groupCount + ' groups have bought a ' + lv.label + ' project, so remaining ' + lv.label + ' lots are closed.</p>' +
+        '</div>' +
+        (live ? '<div class="row"><button type="button" class="btn primary" data-act="go-live">Go to Round ' + levelOf[live].round + ': ' + levelOf[live].label + '</button></div>' : '');
+    } else if (passed) {
+      body =
+        '<div class="desk-box neutral">' +
+          '<p class="who"><strong>Passed (Unsold)</strong></p>' +
+          '<p class="who">No group bid on this lot when it came up.</p>' +
+        '</div>' +
+        '<div class="row">' +
+          '<button type="button" class="btn primary" data-act="next">Draw Next Lot</button>' +
+          '<button type="button" class="btn" data-act="unpass">Reopen for Bidding</button>' +
+        '</div>';
+    } else if (isLastAuctionActiveFor(lot)) {
+      var lpTeam = lastAuction.team;
+      var urgentLp = lastAuction.leftSec <= 5;
+      var pctLp = lastAuction.durationSec > 0 ? Math.max(0, Math.min(100, (lastAuction.leftSec / lastAuction.durationSec) * 100)) : 0;
+      body =
+        '<div class="lp-panel lv-' + lot.level + '">' +
+          '<div class="lp-head">' +
+            '<span class="lp-tag">Last Person Mode · Timed Escalating</span>' +
+            '<span class="label" style="color:var(--fg)">' + esc(state.teams[lpTeam]) + ' (' + fmt(left(lpTeam)) + ' Cr left)</span>' +
+          '</div>' +
+          '<div class="lp-price-row">' +
+            '<div>' +
+              '<div class="label">Current Offer Price</div>' +
+              '<div class="lp-price" id="lp-price">' + fmt(lastAuction.currentPrice) + ' <span>Cr</span></div>' +
+            '</div>' +
+            '<div>' +
+              '<div class="label" style="text-align:right">Countdown</div>' +
+              '<div class="lp-clock' + (urgentLp ? ' urgent' : '') + '" id="lp-clock">' + (lastAuction.leftSec <= 0 ? '00:00' : fmtClock(lastAuction.leftSec)) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="lp-bar-wrap"><div class="lp-bar' + (urgentLp ? ' urgent' : '') + '" id="lp-bar" style="width:' + pctLp + '%"></div></div>' +
+          '<p class="inc-note" id="lp-next-tick" style="margin:0;color:var(--fg-2)">' + lastAuctionScheduleText() + '</p>' +
+          '<div class="lp-sched">' +
+            '<div class="lp-cell"><span>Open (70%)</span><b>' + fmt(lastAuction.openPrice) + ' Cr</b></div>' +
+            '<div class="lp-cell"><span>Step</span><b>+2 Cr / 2s</b></div>' +
+            '<div class="lp-cell"><span>At 30s</span><b>' + fmt(lastAuction.escalated30) + ' Cr</b></div>' +
+            '<div class="lp-cell"><span>Auto Cap</span><b>' + fmt(lastAuction.maxCap) + ' Cr</b></div>' +
+          '</div>' +
+          '<button type="button" class="sell" id="lp-accept-btn" data-act="lp-accept">Accept &amp; Buy (' + fmt(lastAuction.currentPrice) + ' Cr)</button>' +
+          '<div class="row">' +
+            '<button type="button" class="btn" data-act="lp-toggle">' + (lastAuction.running ? '⏸ Pause 30s' : '▶ Start 30s') + '</button>' +
+            '<button type="button" class="btn" data-act="lp-restart">↺ Restart 30s</button>' +
+            '<button type="button" class="btn" data-act="lp-normal">Normal Bid</button>' +
+          '</div>' +
+        '</div>';
+    } else {
+      var amtValid = Number.isInteger(ui.amount) ? ui.amount : lot.base;
+      var onlyOneLacking = lackingTeams(lot.level);
+      var lpNotice = (!state.lastPersonMode && onlyOneLacking.length === 1 && !roundBlocked)
+        ? '<div class="notice"><span>Only <strong>' + esc(state.teams[onlyOneLacking[0]]) + '</strong> remains without a ' + lv.label + ' topic.</span>' +
+          '<div class="row"><button type="button" class="btn primary sm" data-act="lp-enable">Launch Last Person Mode (' + fmt(lastPersonPricing(lot.level, onlyOneLacking[0]).openPrice) + ' Cr · 30s)</button></div></div>'
+        : '';
+      var picks = activeTeams().map(function (name, ti) {
+        var owned = ownedLevel(ti, lot.level);
+        var mx = maxBid(ti, lot.level);
+        var res = reserve(ti, lot.level);
+        var overBid = !owned && mx >= lot.base && amtValid > mx;
+        var reason;
+        if (owned) reason = 'Locked · Has ' + esc(owned.name);
+        else if (mx < lot.base) reason = 'Max ' + fmt(mx) + ' < base ' + fmt(lot.base);
+        else reason = fmt(left(ti)) + ' left · max ' + fmt(mx) + (res ? ' (' + fmt(res) + ' res)' : '');
+
+        return '<button type="button" class="pick" data-act="team" data-team="' + ti + '" aria-pressed="' + (ui.team === ti) + '"' + ((owned || mx < lot.base) ? ' disabled' : '') + '>' +
+          '<span class="pick-name">' + esc(name) + '</span>' +
+          '<span class="pick-sub' + (overBid ? ' over' : '') + '">' + (overBid ? 'Over max (' + fmt(mx) + ')' : reason) + '</span></button>';
+      }).join('');
+
+      var upInc = stepUpFor(amtValid);
+      var downInc = stepDownFor(amtValid);
+      var allowPass = canPassInTier(lot.level);
+
+      body =
+        (roundBlocked
+          ? '<div class="notice"><span><strong>Round ' + levelOf[live].round + ' (' + levelOf[live].label + ')</strong> is still active (' + (state.groupCount - teamsLacking(live)) + '/' + state.groupCount + ' sold). Finish it before selling ' + lv.label + ' lots.</span>' +
+            '<div class="row"><button type="button" class="btn primary sm" data-act="go-live">Jump to Live Round</button></div></div>'
+          : '') +
+        lpNotice +
+        '<form id="bid-form" autocomplete="off" style="display:flex;flex-direction:column;gap:14px">' +
+          '<div class="field"><label for="amount">Current / Winning Bid (Credits)</label>' +
+            '<div class="amount-row">' +
+              '<button type="button" class="btn" data-act="step-down" aria-label="Lower bid by ' + downInc + '">−' + downInc + '</button>' +
+              '<input id="amount" class="num" type="number" inputmode="numeric" min="0" step="1" value="' + (Number.isInteger(ui.amount) ? ui.amount : '') + '">' +
+              '<button type="button" class="btn" data-act="step-up" aria-label="Raise bid by ' + upInc + '">+' + upInc + '</button>' +
+            '</div>' +
+            '<p class="inc-note">Step rules: ≤150: +10 · 150–400: +25 · &gt;400: +50 (next raise +' + upInc + ')</p>' +
+            '<div class="quick">' +
+              '<button type="button" class="btn" data-act="base">Base (' + lot.base + ')</button>' +
+              '<button type="button" class="btn" data-act="delta" data-d="-10">−10</button>' +
+              '<button type="button" class="btn" data-act="delta" data-d="5">+5</button>' +
+              '<button type="button" class="btn" data-act="delta" data-d="10">+10</button>' +
+              '<button type="button" class="btn" data-act="delta" data-d="25">+25</button>' +
+              '<button type="button" class="btn" data-act="delta" data-d="50">+50</button>' +
+              '<button type="button" class="btn" data-act="max">Max</button>' +
+            '</div>' +
+          '</div>' +
+          '<fieldset class="field"><legend>Winning Group (1 per tier)</legend><div class="team-pick">' + picks + '</div></fieldset>' +
+          '<p class="msg" id="bid-msg"></p>' +
+          '<button type="submit" class="sell" id="sell">Sold</button>' +
+          '<div class="row" style="justify-content:space-between;align-items:center">' +
+            '<button type="button" class="btn sm" data-act="pass"' + (allowPass ? '' : ' disabled title="All remaining unpassed lots are required for remaining groups"') + '>Pass (No Bids)</button>' +
+            '<span class="inc-note">' + (allowPass ? unpassedOpenLots(lot.level).length + ' open for ' + teamsLacking(lot.level) + ' groups' : 'Needed for remaining groups') + '</span>' +
+          '</div>' +
+        '</form>';
+    }
+
+    el.innerHTML = head + body;
+    if (!sale && !closed && !passed && revealed && !isLastAuctionActiveFor(lot)) updateValidity();
+  }
+
+  function updateValidity() {
+    var btn = $('#sell'), msg = $('#bid-msg');
+    if (!btn || !msg) return;
+    var v = validate();
+    msg.textContent = v.msg;
+    msg.className = 'msg ' + v.tone;
+    btn.disabled = !v.ok;
+    btn.textContent = v.ok ? ('Sold to ' + state.teams[ui.team] + ' for ' + fmt(v.amount) + ' Cr') : 'Sold';
+  }
+
+  function renderContestBar() {
+    var el = $('#contest-timer-strip');
+    if (!el) return;
+    var remText = fmtMs4(getContestRemainingMs());
+    var elText = fmtMs4(getContestElapsedMs());
+    var subCount = 0;
+    for (var i = 0; i < state.groupCount; i++) if (state.contest.submissions[i]) subCount++;
+    el.innerHTML =
+      '<div class="contest-clock-group">' +
+        '<div><span class="label">90m Contest Timer: </span><span class="contest-clock-num" data-timer90-rem="1">' + remText + '</span></div>' +
+        '<div><span class="label">Elapsed: </span><span class="contest-clock-num" style="font-size:15px;color:var(--fg-2)" data-timer90-el="1">' + elText + '</span></div>' +
+        '<span class="hint" style="margin:0">' + subCount + ' / ' + state.groupCount + ' submitted</span>' +
+      '</div>' +
+      '<div class="row">' +
+        '<button type="button" class="btn primary" data-c90-act="toggle">' + (state.contest.running ? '⏸ Pause 90m' : '▶ Start 90m') + '</button>' +
+        '<button type="button" class="btn" data-c90-act="reset">↺ Reset 90m</button>' +
+        '<button type="button" class="btn" data-c90-act="winner">Winner Page →</button>' +
+      '</div>';
+  }
+
+  function renderTeams() {
+    renderContestBar();
+    var ranks = rankMap();
+    var allDone = setsComplete() === state.groupCount;
+    var order = ui.sort === 'rank' ? rankedIndices() : activeTeams().map(function (_, i) { return i; });
+    var remText = fmtMs4(getContestRemainingMs());
+
+    $('#standings-sub').textContent = state.leftoverMode === 'div25'
+      ? 'Score = Project VP + (Remaining Cr ÷ 25, up to 4 decimals). Unspent credits also break ties.'
+      : (state.leftoverMode === 'bonus10'
+          ? 'Score = Project VP + (Unspent Credits ÷ 10). Unspent credits also break ties.'
+          : 'Score = Project VP. Unspent credits break exact VP ties.');
+
+    $('#sort-order').setAttribute('aria-pressed', String(ui.sort === 'order'));
+    $('#sort-rank').setAttribute('aria-pressed', String(ui.sort === 'rank'));
+
+    if (allDone) {
+      var topIdx = rankedIndices()[0];
+      var topRankScore = totalVP(topIdx);
+      var winners = rankedIndices().filter(function (ti) {
+        return Math.abs(totalVP(ti) - topRankScore) < 0.00001 && left(ti) === left(topIdx);
+      });
+      var winnerNames = winners.map(function (ti) { return esc(state.teams[ti]); }).join(' & ');
+      $('#winner-slot').innerHTML =
+        '<div class="winner-banner"><div>' +
+          '<h3>Auction Complete — Winner: ' + winnerNames + '</h3>' +
+          '<p>' + fmtVP4(totalVP(topIdx)) + ' Total VP (' + fmt(projectVP(topIdx)) + ' Project VP' +
+          (state.leftoverMode !== 'tiebreak' ? ' + ' + fmtVP4(bonusVP(topIdx)) + ' Cr VP' : '') +
+          ' · ' + fmt(left(topIdx)) + ' Cr left)</p>' +
+        '</div><div class="row"><button type="button" class="btn primary sm" id="sort-winner-btn">Rank Cards</button>' +
+        '<button type="button" class="btn sm" id="open-winner-banner-btn">Open Winner Page →</button></div></div>';
+      var swb = $('#sort-winner-btn');
+      if (swb) swb.addEventListener('click', function () { ui.sort = 'rank'; renderTeams(); });
+      var owb = $('#open-winner-banner-btn');
+      if (owb) owb.addEventListener('click', function () { setPage('winner'); });
+    } else {
+      $('#winner-slot').innerHTML = '';
+    }
+
+    var curLot = lotView(ui.lotId);
+    $('#teams').innerHTML = order.map(function (ti) {
+      var name = state.teams[ti];
+      var slots = LEVELS.map(function (lv) {
+        var l = ownedLevel(ti, lv.key);
+        return '<li class="slot lv-' + lv.key + (l ? '' : ' empty-slot') + '">' +
+          '<span class="slot-code">' + lv.code + '</span>' +
+          '<span class="slot-name">' + (l ? esc(l.name) : 'Not bought yet') + '</span>' +
+          '<span class="slot-right">' + (l ? (l.vp + ' VP <small>· ' + fmt(state.sales[l.id].price) + ' Cr</small>') : '') + '</span></li>';
+      }).join('');
+
+      var complete = salesOf(ti).length === LEVELS.length;
+      var res = reserve(ti, null);
+      var pVP = projectVP(ti);
+      var bVP = bonusVP(ti);
+      var tVP = totalVP(ti);
+      var r = ranks[ti];
+      var sub = state.contest.submissions[ti];
+
+      var timerRowHtml = sub
+        ? '<div class="group-timer-row is-submitted">' +
+            '<div><span style="color:var(--easy);font-weight:600">✓ SUBMITTED:</span> <span class="group-timer-val">' + fmtMs4(sub.elapsedMs) + '</span> <span style="color:var(--fg-3)">(' + fmtMs4(sub.remainingMs) + ' left)</span></div>' +
+            '<button type="button" class="btn" style="padding:3px 7px;font-size:10px" data-dash-unsubmit="' + ti + '">Undo</button>' +
+          '</div>'
+        : '<div class="group-timer-row">' +
+            '<div><span style="color:var(--fg-3)">TIMER:</span> <span class="group-timer-val" data-timer90-rem="1">' + remText + '</span></div>' +
+            '<button type="button" class="btn primary" style="padding:3px 9px;font-size:10.5px" data-dash-submit="' + ti + '">Submitted</button>' +
+          '</div>';
+
+      var isLpGroup = curLot && isLastAuctionActiveFor(curLot) && lastAuction.team === ti;
+      var lpCardRow = isLpGroup
+        ? '<div class="group-timer-row" style="border:1.5px solid var(--fg);background:var(--lv-bg,var(--panel))">' +
+            '<div><span style="font-weight:700">⏱ LAST PERSON:</span> <span class="group-timer-val" id="card-lp-clock">' + (lastAuction.leftSec <= 0 ? '00:00' : fmtClock(lastAuction.leftSec)) + '</span> · <strong id="card-lp-price">' + fmt(lastAuction.currentPrice) + ' Cr</strong></div>' +
+            '<button type="button" class="btn primary" style="padding:3px 9px;font-size:10.5px" data-dash-lp-accept="1">Accept</button>' +
+          '</div>'
+        : '';
+
+      return '<article class="team' + (ui.team === ti ? ' active' : '') + (r === 1 && (pVP > 0 || allDone) ? ' leader' : '') + '">' +
+        '<div class="team-head">' +
+          '<div class="team-title-wrap"><span class="rank-badge">#' + r + '</span><h3>' + esc(name) + '</h3></div>' +
+          (complete ? '<span class="done">Set Complete</span>' : '') +
+        '</div>' +
+        '<div class="team-stats">' +
+          '<div class="purse"><b>' + fmt(left(ti)) + ' Cr</b><span>' + fmt(spent(ti)) + ' spent' + (res > 0 ? ' · ' + fmt(res) + ' res' : '') + '</span></div>' +
+          '<div class="vp-score"><b>' + fmtVP(tVP) + ' VP</b><span>' +
+            (state.leftoverMode !== 'tiebreak' ? (fmt(pVP) + ' proj + ' + fmtVP(bVP) + ' cr') : (fmt(pVP) + ' project VP')) +
+          '</span></div>' +
+        '</div>' +
+        lpCardRow +
+        timerRowHtml +
+        '<ul class="slots">' + slots + '</ul>' +
+      '</article>';
+    }).join('');
+  }
+
+  function resultsText() {
+    var ranks = rankMap();
+    var lines = ['=== TOPIC AUCTION STANDINGS ==='];
+    rankedIndices().forEach(function (ti) {
+      var sub = state.contest.submissions[ti];
+      lines.push(
+        '#' + ranks[ti] + '  ' + state.teams[ti].padEnd(16) +
+        ' Total: ' + fmtVP4(totalVP(ti)).padStart(9) + ' VP' +
+        ' (Project: ' + fmt(projectVP(ti)) + ' VP' +
+        (state.leftoverMode !== 'tiebreak' ? ', Cr VP: +' + fmtVP4(bonusVP(ti)) : '') +
+        ') | Spent: ' + fmt(spent(ti)) + ' Cr | Left: ' + fmt(left(ti)) + ' Cr' +
+        (sub ? (' | Submitted: ' + fmtMs4(sub.elapsedMs) + ' (' + fmtMs4(sub.remainingMs) + ' left)') : '')
+      );
+    });
+    lines.push('', '=== GROUP BREAKDOWN ===');
+    activeTeams().forEach(function (name, ti) {
+      lines.push('#' + ranks[ti] + ' ' + name + ' — ' + fmtVP4(totalVP(ti)) + ' VP total | Spent ' + fmt(spent(ti)) + ' Cr | Left ' + fmt(left(ti)) + ' Cr');
+      LEVELS.forEach(function (lv) {
+        var l = ownedLevel(ti, lv.key);
+        lines.push('  ' + (lv.label + ':').padEnd(7) + (l ? (l.name + ' [' + l.vp + ' VP @ ' + fmt(state.sales[l.id].price) + ' Cr]') : 'Not bought yet'));
+      });
+      lines.push('');
+    });
+    return lines.join('\n');
+  }
+
+  function renderSetupControls() {
+    $('#cnt-6').setAttribute('aria-pressed', String(state.groupCount === 6));
+    $('#cnt-7').setAttribute('aria-pressed', String(state.groupCount === 7));
+    $('#group-count').value = state.groupCount;
+    $('#purse').value = state.purse;
+    var mp = minPurse();
+    $('#purse').min = String(mp);
+    $('#purse-hint').textContent = 'Minimum ' + fmt(mp) + ' Cr so every group can afford all remaining tiers.';
+    $('#leftover-mode').value = state.leftoverMode;
+    $('#strict-rounds').checked = state.strictRounds;
+    $('#enforce-caps').checked = state.enforceCaps;
+
+    var namesWrap = $('#team-names');
+    var activeFocusId = document.activeElement && document.activeElement.id;
+    var shouldRebuild = namesWrap.children.length !== state.groupCount;
+    if (shouldRebuild) {
+      namesWrap.innerHTML = activeTeams().map(function (n, i) {
+        return '<input class="field-input" id="team-name-' + i + '" type="text" maxlength="26" aria-label="Name of group ' + (i + 1) + '" value="' + esc(n) + '">';
+      }).join('');
+      if (activeFocusId && $('#' + activeFocusId)) $('#' + activeFocusId).focus();
+    } else {
+      for (var i = 0; i < state.groupCount; i++) {
+        var inp = $('#team-name-' + i);
+        if (inp && document.activeElement !== inp && inp.value !== state.teams[i]) inp.value = state.teams[i];
+      }
+    }
+  }
+
+  function renderCatalogEditor() {
+    $('#catalog-editor').innerHTML = LEVELS.map(function (lv) {
+      var rows = DEFAULT_CATALOG[lv.key].map(function (_, idx) {
+        var id = lv.code + (idx + 1);
+        var l = state.lots[id];
+        var opts = lv.subtiers.map(function (v) {
+          return '<option value="' + v + '"' + (l.vp === v ? ' selected' : '') + '>' + v + ' VP</option>';
+        }).join('');
+        if (lv.subtiers.indexOf(l.vp) === -1) {
+          opts = '<option value="' + l.vp + '" selected>' + l.vp + ' VP</option>' + opts;
+        }
+        return '<div class="cat-row"><span class="cat-idx">' + (idx + 1) + '.</span>' +
+          '<input type="text" data-cat-name="' + id + '" value="' + esc(l.name) + '" maxlength="80" aria-label="' + lv.label + ' topic ' + (idx + 1) + '">' +
+          '<select data-cat-vp="' + id + '" aria-label="VP for ' + esc(l.name) + '">' + opts + '</select></div>';
+      }).join('');
+      return '<div class="cat-tier lv-' + lv.key + '"><h4>' + lv.label + ' (Base ' + lv.base + ' Cr)</h4><div class="cat-rows">' + rows + '</div></div>';
+    }).join('');
+  }
+
+  function renderTVDisplay() {
+    var modal = $('#tv-modal');
+    if (!modal || !modal.open) return;
+    var el = $('#tv-content');
+    if (!el) return;
+
+    var lot = lotView(ui.lotId);
+    if (!lot) return;
+
+    var lv = levelOf[lot.level];
+    var live = liveLevel();
+    var sale = state.sales[lot.id];
+    var passed = Boolean(state.passes[lot.id]);
+    var closed = tierClosed(lot.level);
+    var revealed = isRevealed(lot);
+    var roundLots = orderedLots(lot.level);
+    var hasPrev = lot.pos > 1;
+    var hasNext = lot.pos < roundLots.length;
+    var amtValid = Number.isInteger(ui.amount) ? ui.amount : lot.base;
+    var upInc = stepUpFor(amtValid);
+    var downInc = stepDownFor(amtValid);
+    var capVal = state.enforceCaps ? (fmt(lv.cap) + ' Cr') : 'No Cap';
+    var roundBlocked = state.strictRounds && live && lot.level !== live;
+
+    /* View switcher tabs: Stage | Standings | Board 45 */
+    var viewTabsHtml = [
+      { key: 'stage', label: 'Stage' },
+      { key: 'standings', label: 'Standings' },
+      { key: 'board', label: 'Board 45' }
+    ].map(function (vw) {
+      return '<button type="button" class="tv-set-tab" data-tv-view="' + vw.key + '" aria-pressed="' + (ui.tvView === vw.key) + '">' + vw.label + '</button>';
+    }).join('');
+
+    /* Set switcher tabs: Easy | Mid | High */
+    var setTabsHtml = LEVELS.map(function (tLv) {
+      var tSold = state.groupCount - teamsLacking(tLv.key);
+      var tDone = tierClosed(tLv.key);
+      var suffix = tDone ? 'DONE' : (tSold + '/' + state.groupCount);
+      return '<button type="button" class="tv-set-tab" data-tv-level="' + tLv.key + '" aria-pressed="' + (lot.level === tLv.key) + '">' +
+        tLv.label + ' · ' + suffix + '</button>';
+    }).join('');
+
+    var holdBannerHtml = ui.tvHold
+      ? '<div class="tv-hold-banner"><div><strong>Auction Paused / Intermission</strong> · Host has temporarily placed bidding on hold.</div>' +
+        (ui.tvControls ? '<button type="button" class="btn primary" data-tv-act="toggle-hold">Resume Stage</button>' : '') + '</div>'
+      : '';
+
+    var bodyHtml = '';
+
+    if (ui.tvView === 'standings') {
+      var ranks = rankMap();
+      var allDone = setsComplete() === state.groupCount;
+      var ranked = rankedIndices();
+      var winHeader = '';
+      if (allDone) {
+        var topIdx = ranked[0];
+        var topScore = totalVP(topIdx);
+        var winners = ranked.filter(function (ti) { return Math.abs(totalVP(ti) - topScore) < 0.00001 && left(ti) === left(topIdx); });
+        winHeader = '<div class="winner-banner"><div><h3>Auction Complete — Winner: ' +
+          winners.map(function (ti) { return esc(state.teams[ti]); }).join(' & ') + '</h3>' +
+          '<p>' + fmtVP4(topScore) + ' Total VP · ' + fmt(left(topIdx)) + ' Cr left</p></div></div>';
+      }
+      var cardsHtml = ranked.map(function (ti) {
+        var slotsHtml = LEVELS.map(function (slv) {
+          var owned = ownedLevel(ti, slv.key);
+          return '<li class="slot lv-' + slv.key + (owned ? '' : ' empty-slot') + '">' +
+            '<span class="slot-code">' + slv.code + '</span>' +
+            '<span class="slot-name">' + (owned ? esc(owned.name) : 'Pending') + '</span>' +
+            '<span class="slot-right">' + (owned ? (owned.vp + ' VP <small>· ' + fmt(state.sales[owned.id].price) + ' Cr</small>') : '') + '</span></li>';
+        }).join('');
+        return '<article class="team' + (ranks[ti] === 1 && (projectVP(ti) > 0 || allDone) ? ' leader' : '') + '">' +
+          '<div class="team-head"><div class="team-title-wrap"><span class="rank-badge">#' + ranks[ti] + '</span><h3>' + esc(state.teams[ti]) + '</h3></div>' +
+          (salesOf(ti).length === LEVELS.length ? '<span class="done">Complete</span>' : '') + '</div>' +
+          '<div class="team-stats"><div class="purse"><b>' + fmt(left(ti)) + ' Cr</b><span>' + fmt(spent(ti)) + ' spent</span></div>' +
+          '<div class="vp-score"><b>' + fmtVP(totalVP(ti)) + ' VP</b><span>' + fmt(projectVP(ti)) + ' proj' + (state.leftoverMode !== 'tiebreak' ? (' + ' + fmtVP(bonusVP(ti)) + ' cr') : '') + '</span></div></div>' +
+          '<ul class="slots">' + slotsHtml + '</ul></article>';
+      }).join('');
+      bodyHtml = '<div style="display:flex;flex-direction:column;gap:14px;flex:1">' + winHeader + '<div class="tv-standings-grid">' + cardsHtml + '</div></div>';
+    } else if (ui.tvView === 'board') {
+      var boardColsHtml = LEVELS.map(function (bLv) {
+        var bClosed = tierClosed(bLv.key);
+        var bLots = orderedLots(bLv.key);
+        var bCards = bLots.map(function (bl) {
+          var bSale = state.sales[bl.id];
+          var bPass = Boolean(state.passes[bl.id]);
+          var bRev = isRevealed(bl);
+          if (!bRev) {
+            return '<button type="button" class="lot sealed lv-' + bl.level + '" data-tv-board-lot="' + bl.id + '">' +
+              '<span class="lot-no">' + bl.no + '</span><span class="lot-name">Sealed Lot</span>' +
+              '<span class="lot-price"><span class="price-num" style="font-size:20px;color:var(--fg-3)">?</span></span>' +
+              '<span class="lot-foot"><span>Base ' + bl.base + '</span></span></button>';
+          }
+          var cls = 'lot lv-' + bl.level + (bSale ? ' sold' : (bClosed ? ' closed' : (bPass ? ' passed' : '')));
+          return '<button type="button" class="' + cls + '" data-tv-board-lot="' + bl.id + '" aria-pressed="' + (bl.id === lot.id) + '">' +
+            '<span class="lot-no">' + bl.no + '</span><span class="lot-name">' + esc(bl.name) + '</span>' +
+            '<span class="lot-price"><span class="price-num">' + fmt(bSale ? bSale.price : bl.base) + '</span><span class="price-label">' + (bSale ? 'sold' : (bClosed ? 'closed' : (bPass ? 'passed' : 'base'))) + '</span></span>' +
+            '<span class="lot-foot"><span class="vp-tag">' + bl.vp + ' VP</span>' + (bSale ? ('<span class="sold-by">→ ' + esc(state.teams[bSale.team]) + '</span>') : '') + '</span></button>';
+        }).join('');
+        return '<section class="col is-active lv-' + bLv.key + '"><div class="col-head"><div class="col-title"><h2>' + bLv.label + '</h2>' +
+          '<span class="pill" data-live="' + (live === bLv.key ? '1' : '0') + '">' + (bClosed ? 'Closed' : ('Round ' + bLv.round)) + '</span></div></div>' +
+          '<div class="col-lots">' + bCards + '</div></section>';
+      }).join('');
+      bodyHtml = '<div class="tv-board-grid">' + boardColsHtml + '</div>';
+    } else {
+      /* Stage View */
+      var deckRailHtml = roundLots.map(function (rl) {
+        var isCur = rl.id === lot.id;
+        var rSold = Boolean(state.sales[rl.id]);
+        var rPass = Boolean(state.passes[rl.id]);
+        var cls = 'tv-slot-btn' + (isCur ? ' is-current' : (rSold ? ' is-sold' : (rPass ? ' is-passed' : '')));
+        return '<button type="button" class="' + cls + '" data-tv-lot="' + rl.id + '" title="' + rl.no + '">' + String(rl.pos).padStart(2, '0') + '</button>';
+      }).join('');
+
+      var statusText = !revealed ? 'SEALED LOT' : (sale ? 'SOLD' : (closed ? 'TIER CLOSED' : (passed ? 'PASSED' : (live === lot.level ? 'LIVE BIDDING' : 'ROUND ' + lv.round))));
+      var statusCls = 'tv-status-pill' + ((!revealed || closed || passed) ? ' muted' : '');
+      var timerPct = tvTimer.duration > 0 ? Math.max(0, Math.min(100, (tvTimer.left / tvTimer.duration) * 100)) : 0;
+
+      var timerStripHtml =
+        '<div class="tv-timer-strip">' +
+          '<div class="tv-timer-readout">' +
+            '<span class="label">Stage Timer</span>' +
+            '<span class="tv-timer-clock' + (tvTimer.left <= 5 ? ' urgent' : '') + '" id="tv-timer-clock">' + (tvTimer.left <= 0 ? 'TIME UP' : fmtClock(tvTimer.left)) + '</span>' +
+          '</div>' +
+          '<div class="tv-timer-bar-wrap"><div class="tv-timer-bar' + (tvTimer.left <= 5 ? ' urgent' : '') + '" id="tv-timer-bar" style="width:' + timerPct + '%"></div></div>' +
+          (ui.tvControls
+            ? '<div class="tv-timer-ctrls">' +
+                '<button type="button" class="tv-delta-btn" data-tv-act="timer-toggle">' + (tvTimer.running ? '⏸ Pause' : '▶ Start') + '</button>' +
+                '<button type="button" class="tv-delta-btn" data-tv-act="timer-add" data-d="10">+10s</button>' +
+                '<button type="button" class="tv-delta-btn" data-tv-act="timer-set" data-d="15">15s</button>' +
+                '<button type="button" class="tv-delta-btn" data-tv-act="timer-set" data-d="30">30s</button>' +
+                '<button type="button" class="tv-delta-btn" data-tv-act="timer-set" data-d="45">45s</button>' +
+                '<button type="button" class="tv-delta-btn" data-tv-act="callout" data-c="GOING ONCE">Once</button>' +
+                '<button type="button" class="tv-delta-btn" data-tv-act="callout" data-c="GOING TWICE">Twice</button>' +
+              '</div>'
+            : '') +
+        '</div>';
+
+      var cardHtml =
+        '<div class="tv-card lv-' + lot.level + '">' +
+          '<div class="tv-lot-header">' +
+            '<div class="tv-lot-badges">' +
+              '<span class="tv-lot-no">' + lot.no + '</span>' +
+              '<span class="tv-tier-pill">Round ' + lv.round + ' · ' + lv.label + '</span>' +
+              '<span class="' + statusCls + '">' + statusText + '</span>' +
+            '</div>' +
+            '<span class="tv-vp-badge">' + (revealed ? (lot.vp + ' VP') : '? VP') + '</span>' +
+          '</div>' +
+          '<div class="tv-topic-body">' +
+            '<h2 class="tv-topic-name">' + (revealed ? esc(lot.name) : 'Sealed Project') + '</h2>' +
+            '<p class="tv-topic-scope">' + (revealed ? (esc(lot.scope) + ' · Lot ' + String(lot.pos).padStart(2, '0') + ' of ' + roundLots.length) : ('Topic, description & Victory Points concealed until drawn · Lot ' + String(lot.pos).padStart(2, '0') + ' of ' + roundLots.length)) + '</p>' +
+            (revealed && lot.desc ? '<p class="tv-topic-desc">' + esc(lot.desc) + '</p>' : '') +
+            (!revealed && ui.tvControls
+              ? '<div style="margin-top:14px"><button type="button" class="btn primary" data-tv-act="reveal" style="padding:10px 20px;font-size:12px">Reveal This Lot</button></div>'
+              : '') +
+          '</div>' +
+          timerStripHtml +
+          '<div class="tv-deck-wrap">' +
+            '<div class="tv-lot-metrics">' +
+              '<div class="tv-metric"><span class="tv-metric-label">Base Price</span><span class="tv-metric-val base">' + fmt(lot.base) + ' Cr</span></div>' +
+              '<div class="tv-metric"><span class="tv-metric-label">Max Bid Cap</span><span class="tv-metric-val cap">' + capVal + '</span></div>' +
+              '<div class="tv-metric"><span class="tv-metric-label">Next Step</span><span class="tv-metric-val" id="tv-next-step-metric">+' + upInc + ' Cr</span></div>' +
+              '<div class="tv-metric"><span class="tv-metric-label">' + (revealed ? 'Project VP' : 'VP Range') + '</span><span class="tv-metric-val">' + (revealed ? (lot.vp + ' VP') : lv.vpRange) + '</span></div>' +
+            '</div>' +
+            '<div class="tv-deck-rail" aria-label="Lots in ' + lv.label + ' round">' + deckRailHtml + '</div>' +
+          '</div>' +
+        '</div>';
+
+      var sideBoxHtml = '';
+      if (!revealed) {
+        sideBoxHtml =
+          '<div class="tv-bid-box lv-' + lot.level + '">' +
+            '<div class="tv-bid-state">CONCEALED LOT · ' + lot.no + '</div>' +
+            '<div class="tv-current-bid" style="font-size:clamp(38px,4.5vw,58px)">' + fmt(lot.base) + ' <span>Cr Base</span></div>' +
+            '<div class="tv-bid-note">VP range: ' + lv.vpRange + ' VP · Cap: ' + capVal + '</div>' +
+            (ui.tvControls
+              ? '<div class="tv-bid-actions" style="margin-top:8px;padding-top:10px;border-top:1px solid var(--line)">' +
+                  (roundBlocked
+                    ? '<button type="button" class="btn primary" data-tv-act="go-live">Go to Live Round</button>'
+                    : '<button type="button" class="btn primary" data-tv-act="reveal">Reveal &amp; Open Bidding</button>') +
+                '</div>'
+              : '') +
+          '</div>';
+      } else if (sale) {
+        var over = sale.price - lot.base;
+        var nextActionLabel = closed ? (live ? ('Start Round ' + levelOf[live].round + ': ' + levelOf[live].label) : 'View Standings') : 'Draw Next Open Lot';
+        sideBoxHtml =
+          '<div class="tv-bid-box is-sold lv-' + lot.level + '">' +
+            '<div class="tv-bid-state" style="color:var(--lv)">SOLD · +' + lot.vp + ' VP AWARDED</div>' +
+            '<div class="tv-current-bid">' + fmt(sale.price) + ' <span>Cr</span></div>' +
+            '<div class="tv-bid-group">' + esc(state.teams[sale.team]) + '</div>' +
+            '<div class="tv-bid-note">' + (over > 0 ? (fmt(over) + ' Cr above base price') : 'Sold at base price') + '</div>' +
+            (ui.tvControls
+              ? '<div class="tv-bid-actions" style="margin-top:8px;padding-top:10px;border-top:1px solid var(--line)">' +
+                  (live ? '<button type="button" class="btn primary" data-tv-act="draw-next">' + nextActionLabel + '</button>'
+                        : '<button type="button" class="btn primary" data-tv-view="standings">View Final Standings</button>') +
+                  '<button type="button" class="btn" data-tv-act="undo">Undo Sale</button>' +
+                '</div>'
+              : '') +
+          '</div>';
+      } else if (closed) {
+        sideBoxHtml =
+          '<div class="tv-bid-box lv-' + lot.level + '">' +
+            '<div class="tv-bid-state">TIER CLOSED</div>' +
+            '<div class="tv-current-bid" style="font-size:clamp(38px,4.5vw,58px);color:var(--fg-3)">UNSOLD</div>' +
+            '<div class="tv-bid-note">All ' + state.groupCount + ' groups have bought in ' + lv.label + '.</div>' +
+            (ui.tvControls && live
+              ? '<div class="tv-bid-actions" style="margin-top:8px;padding-top:10px;border-top:1px solid var(--line)"><button type="button" class="btn primary" data-tv-act="go-live">Go to Round ' + levelOf[live].round + ': ' + levelOf[live].label + '</button></div>'
+              : '') +
+          '</div>';
+      } else if (passed) {
+        sideBoxHtml =
+          '<div class="tv-bid-box lv-' + lot.level + '">' +
+            '<div class="tv-bid-state" style="color:var(--high)">PASSED · NO BIDS</div>' +
+            '<div class="tv-current-bid" style="font-size:clamp(38px,4.5vw,58px);color:var(--fg-3)">UNSOLD</div>' +
+            '<div class="tv-bid-note">Skipped in ' + lv.label + ' round rotation</div>' +
+            (ui.tvControls
+              ? '<div class="tv-bid-actions" style="margin-top:8px;padding-top:10px;border-top:1px solid var(--line)">' +
+                  '<button type="button" class="btn primary" data-tv-act="draw-next">Draw Next Open</button>' +
+                  '<button type="button" class="btn" data-tv-act="unpass">Reopen Lot</button>' +
+                '</div>'
+              : '') +
+          '</div>';
+      } else if (isLastAuctionActiveFor(lot)) {
+        var lpTeam = lastAuction.team;
+        var urgentLp = lastAuction.leftSec <= 5;
+        var pctLp = lastAuction.durationSec > 0 ? Math.max(0, Math.min(100, (lastAuction.leftSec / lastAuction.durationSec) * 100)) : 0;
+        sideBoxHtml =
+          '<div class="tv-bid-box lv-' + lot.level + '" style="border:2px solid #050505">' +
+            '<div class="tv-callout-banner" style="border-color:#050505;color:#050505;background:#ffffff">LAST PERSON MODE · ESCALATING</div>' +
+            '<div class="tv-current-bid" id="tv-lp-price">' + fmt(lastAuction.currentPrice) + ' <span>Cr</span></div>' +
+            '<div class="tv-bid-group" id="tv-bid-group">' + esc(state.teams[lpTeam]) + '</div>' +
+            '<div style="width:100%;display:flex;justify-content:space-between;align-items:baseline;margin-top:4px">' +
+              '<span class="label">Countdown</span>' +
+              '<span class="lp-clock' + (urgentLp ? ' urgent' : '') + '" id="tv-lp-clock">' + (lastAuction.leftSec <= 0 ? '00:00' : fmtClock(lastAuction.leftSec)) + '</span>' +
+            '</div>' +
+            '<div class="lp-bar-wrap"><div class="lp-bar' + (urgentLp ? ' urgent' : '') + '" id="tv-lp-bar" style="width:' + pctLp + '%"></div></div>' +
+            '<div class="tv-bid-note" id="tv-lp-next-tick">' + lastAuctionScheduleText() + '</div>' +
+            '<div class="lp-sched" style="width:100%;margin-top:4px">' +
+              '<div class="lp-cell"><span>Open (70%)</span><b>' + fmt(lastAuction.openPrice) + '</b></div>' +
+              '<div class="lp-cell"><span>Step</span><b>+2 / 2s</b></div>' +
+              '<div class="lp-cell"><span>At 30s</span><b>' + fmt(lastAuction.escalated30) + '</b></div>' +
+              '<div class="lp-cell"><span>Auto Cap</span><b>' + fmt(lastAuction.maxCap) + '</b></div>' +
+            '</div>' +
+            (ui.tvControls
+              ? '<div class="tv-bid-actions" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">' +
+                  '<button type="button" class="btn primary" id="tv-lp-accept-btn" data-tv-act="lp-accept" style="flex:1 1 180px">Accept &amp; Buy (' + fmt(lastAuction.currentPrice) + ' Cr)</button>' +
+                  '<button type="button" class="btn" data-tv-act="lp-toggle">' + (lastAuction.running ? '⏸ Pause' : '▶ Start 30s') + '</button>' +
+                  '<button type="button" class="btn" data-tv-act="lp-restart">↺ Restart</button>' +
+                  '<button type="button" class="btn" data-tv-act="lp-normal">Normal</button>' +
+                '</div>'
+              : '') +
+          '</div>';
+      } else {
+        var v = validate();
+        var selectedTeamName = ui.team !== null ? state.teams[ui.team] : 'Select Winning Group';
+        var allowPass = canPassInTier(lot.level);
+        var tvOnlyOne = lackingTeams(lot.level);
+        var tvLpHint = (!state.lastPersonMode && tvOnlyOne.length === 1 && !roundBlocked && ui.tvControls)
+          ? '<div class="tv-bid-actions" style="margin-bottom:6px"><button type="button" class="btn primary" data-tv-act="lp-enable" style="width:100%">Launch Last Person Mode (' + esc(state.teams[tvOnlyOne[0]]) + ' · ' + fmt(lastPersonPricing(lot.level, tvOnlyOne[0]).openPrice) + ' Cr · 30s)</button></div>'
+          : '';
+        var tickerHtml = ui.bidLog.length
+          ? '<div class="tv-bid-ticker">' + ui.bidLog.slice(-3).map(function (b) {
+              var tn = (b.team !== null && state.teams[b.team]) ? state.teams[b.team] : 'Bid';
+              return '<span>' + esc(tn) + ': ' + fmt(b.amount) + '</span>';
+            }).join('') + '</div>'
+          : '';
+        sideBoxHtml =
+          '<div class="tv-bid-box lv-' + lot.level + '">' +
+            (tvTimer.callout ? '<div class="tv-callout-banner">' + esc(tvTimer.callout) + '!</div>' : '') +
+            '<div class="tv-bid-state">' + (roundBlocked ? ('LOCKED — FINISH ' + levelOf[live].label.toUpperCase() + ' FIRST') : 'LIVE BIDDING SLOT') + '</div>' +
+            '<div class="tv-current-bid" id="tv-bid-readout">' + fmt(amtValid) + ' <span>Cr</span></div>' +
+            '<div class="tv-bid-group" id="tv-bid-group">' + esc(selectedTeamName) + '</div>' +
+            '<div class="tv-bid-note ' + (v.tone || '') + '" id="tv-bid-note">' + (v.msg || 'Enter any bid or use increments below') + '</div>' +
+            tickerHtml +
+            tvLpHint +
+            (ui.tvControls
+              ? (roundBlocked
+                  ? '<div class="tv-bid-actions" style="margin-top:8px;padding-top:10px;border-top:1px solid var(--line)"><button type="button" class="btn primary" data-tv-act="go-live">Jump to Live Round</button></div>'
+                  : '<form class="tv-bid-form" id="tv-bid-form" autocomplete="off">' +
+                      '<div class="tv-amount-row">' +
+                        '<button type="button" class="btn" id="tv-step-down-btn" data-tv-act="step-down">−' + downInc + '</button>' +
+                        '<input id="tv-amount" type="number" inputmode="numeric" min="0" step="1" aria-label="Custom bid amount in credits" value="' + (Number.isInteger(ui.amount) ? ui.amount : '') + '">' +
+                        '<button type="button" class="btn" id="tv-step-up-btn" data-tv-act="step-up">+' + upInc + '</button>' +
+                      '</div>' +
+                      '<div class="tv-delta-grid">' +
+                        '<button type="button" class="tv-delta-btn neg" data-tv-act="delta" data-d="-50">−50</button>' +
+                        '<button type="button" class="tv-delta-btn neg" data-tv-act="delta" data-d="-25">−25</button>' +
+                        '<button type="button" class="tv-delta-btn neg" data-tv-act="delta" data-d="-10">−10</button>' +
+                        '<button type="button" class="tv-delta-btn neg" data-tv-act="delta" data-d="-5">−5</button>' +
+                        '<button type="button" class="tv-delta-btn" data-tv-act="delta" data-d="5">+5</button>' +
+                        '<button type="button" class="tv-delta-btn" data-tv-act="delta" data-d="10">+10</button>' +
+                        '<button type="button" class="tv-delta-btn" data-tv-act="delta" data-d="25">+25</button>' +
+                        '<button type="button" class="tv-delta-btn" data-tv-act="delta" data-d="50">+50</button>' +
+                        '<button type="button" class="tv-delta-btn" data-tv-act="delta" data-d="100">+100</button>' +
+                      '</div>' +
+                      '<div class="tv-bid-actions">' +
+                        '<button type="button" class="btn" data-tv-act="base">Base (' + lot.base + ')</button>' +
+                        '<button type="button" class="btn" data-tv-act="max">Max</button>' +
+                        '<button type="button" class="btn" data-tv-act="undo-bid"' + (ui.bidLog.length ? '' : ' disabled') + '>Undo Bid</button>' +
+                        '<button type="button" class="btn" data-tv-act="pass"' + (allowPass ? '' : ' disabled') + '>Pass</button>' +
+                        '<button type="submit" class="btn primary" id="tv-sell-btn" style="flex:1 1 140px"' + (v.ok ? '' : ' disabled') + '>' + (v.ok ? ('Sold · ' + fmt(v.amount) + ' Cr') : 'Sold') + '</button>' +
+                      '</div>' +
+                    '</form>')
+              : '') +
+          '</div>';
+      }
+
+      var canPickTeamOnTV = ui.tvControls && revealed && !sale && !closed && !passed && !roundBlocked && !isLastAuctionActiveFor(lot);
+      var rosterHtml = activeTeams().map(function (name, ti) {
+        var owned = ownedLevel(ti, lot.level);
+        var mx = maxBid(ti, lot.level);
+        var isBidding = ui.team === ti;
+        var overBid = !owned && mx >= lot.base && amtValid > mx;
+        var disabledAttr = (!canPickTeamOnTV || owned || mx < lot.base) ? ' disabled' : '';
+        var cls = 'tv-roster-item' + (isBidding ? ' active-bidder' : '') + (owned ? ' locked' : '');
+        var statText = owned
+          ? ('Won ' + owned.no + ' (' + owned.vp + ' VP)')
+          : (mx < lot.base ? ('Below base (' + fmt(left(ti)) + ' left)') : (overBid ? ('Over max ' + fmt(mx) + ' (' + fmt(left(ti)) + ' left)') : (fmt(left(ti)) + ' left · Max ' + fmt(mx))));
+        return '<button type="button" class="' + cls + '" data-tv-team="' + ti + '"' + disabledAttr + '>' +
+          '<span class="tv-roster-name">' + esc(name) + '</span>' +
+          '<span class="tv-roster-stat">' + statText + '</span></button>';
+      }).join('');
+
+      bodyHtml =
+        '<div class="tv-main">' +
+          cardHtml +
+          '<div class="tv-side">' +
+            sideBoxHtml +
+            '<div class="tv-roster-box">' +
+              '<div class="tv-roster-title"><span>Group Wallets (' + lv.label + ')</span><span>Remaining / Max Bid</span></div>' +
+              '<div class="tv-roster-list" id="tv-roster-list">' + rosterHtml + '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    }
+
+    el.innerHTML =
+      '<div class="tv-top-bar">' +
+        '<div class="tv-brand">' +
+          '<h1 class="tv-mark">TOPIC <span>/</span> AUCTION</h1>' +
+          '<div class="tv-controls-bar">' +
+            '<div class="tv-set-tabs" role="group" aria-label="TV view mode">' + viewTabsHtml + '</div>' +
+            '<div class="tv-set-tabs" role="group" aria-label="Switch set between Easy, Mid, High">' + setTabsHtml + '</div>' +
+            '<div class="tv-nav-group" role="group" aria-label="Navigate lots">' +
+              '<button type="button" class="tv-nav-btn" data-tv-act="prev-lot"' + (hasPrev ? '' : ' disabled') + '>← Prev</button>' +
+              '<span class="tv-nav-pos">' + lot.no + ' / ' + String(roundLots.length).padStart(2, '0') + '</span>' +
+              '<button type="button" class="tv-nav-btn" data-tv-act="next-lot"' + (hasNext ? '' : ' disabled') + '>Next →</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="tv-top-right">' +
+          '<div class="tv-stat-pair">' +
+            '<div class="tv-stat-box"><span>' + lv.label + ' Sold</span><strong>' + (state.groupCount - teamsLacking(lot.level)) + ' / ' + state.groupCount + '</strong></div>' +
+            '<div class="tv-stat-box"><span>Total Sets</span><strong>' + setsComplete() + ' / ' + state.groupCount + '</strong></div>' +
+          '</div>' +
+          (ui.tvControls
+            ? '<button type="button" class="btn' + (state.lastPersonMode ? ' primary' : '') + '" data-tv-act="toggle-last-person">' + (state.lastPersonMode ? 'Last Person: ON' : 'Last Person: OFF') + '</button>' +
+              '<button type="button" class="btn" data-tv-act="toggle-blind">' + (state.blind ? 'Blind: ON' : 'Blind: OFF') + '</button>' +
+              '<button type="button" class="btn" data-tv-act="toggle-caps">' + (state.enforceCaps ? 'Caps: ON' : 'Caps: OFF') + '</button>' +
+              '<button type="button" class="btn" data-tv-act="reshuffle">Shuffle</button>' +
+              '<button type="button" class="btn" data-tv-act="toggle-hold">' + (ui.tvHold ? 'Resume' : 'Hold') + '</button>'
+            : '') +
+          '<button type="button" class="btn" data-tv-act="toggle-controls">' + (ui.tvControls ? 'Hide Controls' : 'Show Controls') + '</button>' +
+          '<button type="button" class="tv-close-btn" data-tv-act="close" id="tv-close">✕ Exit</button>' +
+        '</div>' +
+      '</div>' +
+      holdBannerHtml +
+      bodyHtml +
+      '<div class="tv-bottom-bar">' +
+        '<div class="tv-rule-chips">' +
+          '<span class="tv-chip">Purse: ' + fmt(state.purse) + ' Cr</span>' +
+          '<span class="tv-chip">Quota: 1 Easy + 1 Mid + 1 High</span>' +
+          '<span class="tv-chip">Reserve: 50 / 120 / 250 Cr</span>' +
+          '<span class="tv-chip">Caps: ' + (state.enforceCaps ? 'Easy 150 · Mid 300 · High 500 Cr' : 'Off') + '</span>' +
+          '<span class="tv-chip">Mode: ' + (state.lastPersonMode ? 'Last Person (70% · +2/2s · 30s Cap)' : 'Normal Ascending') + '</span>' +
+          '<span class="tv-chip">Built by Dante · ' + DANTE_CERT.fingerprint + '</span>' +
+        '</div>' +
+        '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+          '<span>Keys: <strong>← / →</strong> Prev/Next · <strong>1 / 2 / 3</strong> Easy/Mid/High · <strong>R</strong> Reveal · <strong>ESC</strong> Exit</span>' +
+          '<button type="button" class="tv-delta-btn" data-tv-act="verify-sig">Verify Sig</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderWinnerPage() {
+    var wp = $('#winner-page');
+    if (!wp || ui.page !== 'winner') return;
+    var ranks = rankMap();
+    var ranked = rankedIndices();
+    var remText = fmtMs4(getContestRemainingMs());
+    var elText = fmtMs4(getContestElapsedMs());
+
+    var order;
+    if (ui.winSort === 'order') {
+      order = activeTeams().map(function (_, i) { return i; });
+    } else if (ui.winSort === 'submit') {
+      order = activeTeams().map(function (_, i) { return i; }).sort(function (a, b) {
+        var sa = state.contest.submissions[a], sb = state.contest.submissions[b];
+        if (sa && sb) return sa.elapsedMs - sb.elapsedMs;
+        if (sa) return -1;
+        if (sb) return 1;
+        return ranks[a] - ranks[b];
+      });
+    } else {
+      order = ranked;
+    }
+
+    var subOrder = {};
+    Object.keys(state.contest.submissions)
+      .map(function (k) { return { ti: Number(k), ms: state.contest.submissions[k].elapsedMs }; })
+      .sort(function (a, b) { return a.ms - b.ms; })
+      .forEach(function (item, idx) { subOrder[item.ti] = idx + 1; });
+
+    var subCount = Object.keys(subOrder).length;
+    var topIdx = ranked[0];
+    var topTeam = topIdx !== undefined ? state.teams[topIdx] : '-';
+    var topTotalVP25 = topIdx !== undefined ? fmtVP4(projectVP(topIdx) + (left(topIdx) / 25)) : '0.0000';
+
+    var cardsHtml = order.map(function (ti) {
+      var name = state.teams[ti];
+      var eLot = ownedLevel(ti, 'easy'), mLot = ownedLevel(ti, 'mid'), hLot = ownedLevel(ti, 'high');
+      var eCost = eLot ? state.sales[eLot.id].price : 0;
+      var mCost = mLot ? state.sales[mLot.id].price : 0;
+      var hCost = hLot ? state.sales[hLot.id].price : 0;
+
+      var rem1 = state.purse - eCost;
+      var rem2 = rem1 - mCost;
+      var rem3 = rem2 - hCost;
+
+      var eVP = eLot ? eLot.vp : 0;
+      var mVP = mLot ? mLot.vp : 0;
+      var hVP = hLot ? hLot.vp : 0;
+
+      var crVP1 = rem1 / 25;
+      var crVP2 = rem2 / 25;
+      var crVP3 = rem3 / 25;
+
+      var runTotal1 = eVP + crVP1;
+      var runTotal2 = eVP + mVP + crVP2;
+      var runTotal3 = eVP + mVP + hVP + crVP3;
+
+      var sub = state.contest.submissions[ti];
+      var subBarHtml = sub
+        ? '<div class="win-sub-bar is-submitted">' +
+            '<div>' +
+              '<strong style="color:var(--easy)">✓ SUBMITTED (#' + subOrder[ti] + ')</strong> · ' +
+              'Submitted Time (Elapsed): <strong>' + fmtMs4(sub.elapsedMs) + '</strong> (' + fmtSec4(sub.elapsedMs) + ') · ' +
+              'Remaining (90m): <strong>' + fmtMs4(sub.remainingMs) + '</strong>' +
+            '</div>' +
+            '<button type="button" class="btn" style="padding:4px 10px" data-win-unsubmit="' + ti + '">Undo Submit</button>' +
+          '</div>'
+        : '<div class="win-sub-bar">' +
+            '<div><span class="label">90m Timer: </span><strong style="font-size:15px" data-timer90-rem="1">' + remText + '</strong> <span class="hint" style="margin:0">(Elapsed: <span data-timer90-el="1">' + elText + '</span>)</span></div>' +
+            '<button type="button" class="btn primary" data-win-submit="' + ti + '">Submitted</button>' +
+          '</div>';
+
+      return '<article class="win-card' + (ranks[ti] === 1 ? ' leader' : '') + '">' +
+        '<div class="win-card-head">' +
+          '<div class="win-card-title">' +
+            '<span class="rank-badge">#' + ranks[ti] + '</span>' +
+            '<h2>' + esc(name) + '</h2>' +
+            (sub ? '<span class="done">Submitted #' + subOrder[ti] + '</span>' : '') +
+          '</div>' +
+          '<div style="font-family:var(--mono);font-size:12px;color:var(--fg-2)">Final VP: <strong style="font-family:var(--display);font-size:24px;color:var(--fg)">' + fmtVP4(runTotal3) + '</strong></div>' +
+        '</div>' +
+        '<div class="win-metrics">' +
+          '<div class="win-m"><span>Starting Purse</span><b>' + fmt(state.purse) + ' Cr</b></div>' +
+          '<div class="win-m"><span>Total Spent</span><b>' + fmt(spent(ti)) + ' Cr</b></div>' +
+          '<div class="win-m"><span>Remaining Cr</span><b>' + fmt(left(ti)) + ' Cr</b></div>' +
+          '<div class="win-m"><span>Rem Cr ÷ 25</span><b>' + fmtVP4(crVP3) + '</b></div>' +
+          '<div class="win-m"><span>Total VP</span><b>' + fmtVP4(runTotal3) + '</b></div>' +
+        '</div>' +
+        '<table class="win-round-table" aria-label="Round by round VP for ' + esc(name) + '">' +
+          '<thead><tr><th>Round</th><th>Topic Won</th><th class="num-col">Spent</th><th class="num-col">Rem Cr</th><th class="num-col">Rem Cr ÷ 25</th><th class="num-col">Round VP</th></tr></thead>' +
+          '<tbody>' +
+            '<tr><td>R1 · Easy</td><td>' + (eLot ? (esc(eLot.name) + ' (' + eVP + ' VP)') : '<span style="color:var(--fg-3)">—</span>') + '</td><td class="num-col">' + fmt(eCost) + '</td><td class="num-col">' + fmt(rem1) + '</td><td class="num-col">' + fmtVP4(crVP1) + '</td><td class="num-col"><strong>' + fmtVP4(runTotal1) + '</strong></td></tr>' +
+            '<tr><td>R2 · Mid</td><td>' + (mLot ? (esc(mLot.name) + ' (' + mVP + ' VP)') : '<span style="color:var(--fg-3)">—</span>') + '</td><td class="num-col">' + fmt(mCost) + '</td><td class="num-col">' + fmt(rem2) + '</td><td class="num-col">' + fmtVP4(crVP2) + '</td><td class="num-col"><strong>' + fmtVP4(runTotal2) + '</strong></td></tr>' +
+            '<tr><td>R3 · High</td><td>' + (hLot ? (esc(hLot.name) + ' (' + hVP + ' VP)') : '<span style="color:var(--fg-3)">—</span>') + '</td><td class="num-col">' + fmt(hCost) + '</td><td class="num-col">' + fmt(rem3) + '</td><td class="num-col">' + fmtVP4(crVP3) + '</td><td class="num-col"><strong>' + fmtVP4(runTotal3) + '</strong></td></tr>' +
+          '</tbody>' +
+        '</table>' +
+        subBarHtml +
+      '</article>';
+    }).join('');
+
+    wp.innerHTML =
+      '<section class="win-hero">' +
+        '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">' +
+          '<span class="label">Winner Ledger · Round-by-Round Remaining Cr ÷ 25 (4 Decimals) · 90-Minute Contest Timer</span>' +
+          '<button type="button" class="btn" data-win-act="back">← Back to Auction Dashboard</button>' +
+        '</div>' +
+        '<h1>Winner &amp; Contest Results</h1>' +
+        '<div class="strip">' +
+          '<div class="cell"><span class="label">Leading Group</span><b>' + esc(topTeam) + ' (' + topTotalVP25 + ' VP)</b></div>' +
+          '<div class="cell"><span class="label">Groups Participating</span><b>' + state.groupCount + '</b></div>' +
+          '<div class="cell"><span class="label">Submitted</span><b>' + subCount + ' / ' + state.groupCount + '</b></div>' +
+          '<div class="cell"><span class="label">90m Timer Remaining</span><b data-timer90-rem="1">' + remText + '</b></div>' +
+        '</div>' +
+      '</section>' +
+      '<div class="contest-timer-bar">' +
+        '<div class="contest-clock-group">' +
+          '<div><span class="label">Remaining (90m): </span><span class="contest-clock-num" data-timer90-rem="1">' + remText + '</span></div>' +
+          '<div><span class="label">Elapsed: </span><span class="contest-clock-num" style="font-size:16px;color:var(--fg-2)" data-timer90-el="1">' + elText + '</span></div>' +
+        '</div>' +
+        '<div class="row">' +
+          '<button type="button" class="btn primary" data-win-act="toggle-90">' + (state.contest.running ? '⏸ Pause 90m' : '▶ Start 90m') + '</button>' +
+          '<button type="button" class="btn" data-win-act="reset-90">↺ Reset 90m</button>' +
+          '<button type="button" class="btn danger" data-win-act="reset-subs">Clear Submissions &amp; Reset 90m</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="win-toolbar">' +
+        '<div class="seg" role="group" aria-label="Sort winner cards">' +
+          '<button type="button" data-win-sort="rank" aria-pressed="' + (ui.winSort === 'rank') + '">Rank by Total VP</button>' +
+          '<button type="button" data-win-sort="order" aria-pressed="' + (ui.winSort === 'order') + '">Group Order</button>' +
+          '<button type="button" data-win-sort="submit" aria-pressed="' + (ui.winSort === 'submit') + '">Fastest Submission</button>' +
+        '</div>' +
+        '<span class="hint" style="margin:0">VP formula after each round: Project VP + (Remaining Cr ÷ 25) to 4 decimal places.</span>' +
+      '</div>' +
+      '<div class="win-grid">' + cardsHtml + '</div>' +
+      '<footer class="dante-footer">' +
+        '<div class="dante-footer-l"><span class="dante-mark">Built by Dante</span><span>ECDSA P-256 / SHA-256 · Key FP: <strong>' + DANTE_CERT.fingerprint + '</strong></span></div>' +
+        '<div class="row" style="align-items:center"><span class="sig-pill">Digitally Signed · Dante</span><button class="btn" type="button" data-win-act="verify-sig">Verify Signature</button></div>' +
+      '</footer>';
+  }
+
+  function renderLastPersonStrip() {
+    var strip = $('#lp-live-strip');
+    if (!strip) return;
+    var lot = lotView(ui.lotId);
+    if (!lot || !isLastAuctionActiveFor(lot)) {
+      strip.hidden = true;
+      strip.innerHTML = '';
+      return;
+    }
+    var ti = lastAuction.team;
+    var urgentLp = lastAuction.leftSec <= 5;
+    var pctLp = lastAuction.durationSec > 0 ? Math.max(0, Math.min(100, (lastAuction.leftSec / lastAuction.durationSec) * 100)) : 0;
+    strip.hidden = false;
+    strip.className = 'lp-live-strip lv-' + lot.level;
+    strip.innerHTML =
+      '<div class="lp-live-main">' +
+        '<div class="lp-live-info">' +
+          '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+            '<span class="lp-tag">Last Person Mode · Active</span>' +
+            '<span class="label" style="color:var(--fg)">Selected: ' + esc(state.teams[ti]) + '</span>' +
+          '</div>' +
+          '<div style="font-weight:700;font-size:15px">' + lot.no + ' · ' + esc(lot.name) + ' <span style="font-family:var(--mono);font-size:11.5px;color:var(--fg-2)">(' + lot.vp + ' VP)</span></div>' +
+          '<div class="inc-note" id="top-lp-next-tick" style="margin:0;color:var(--fg-2)">' + lastAuctionScheduleText() + '</div>' +
+        '</div>' +
+        '<div class="lp-live-nums">' +
+          '<div><span class="label" style="display:block">Escalating Price</span><div class="lp-price" style="font-size:38px" id="top-lp-price">' + fmt(lastAuction.currentPrice) + ' <span>Cr</span></div></div>' +
+          '<div><span class="label" style="display:block">30s Timer</span><div class="lp-clock' + (urgentLp ? ' urgent' : '') + '" style="font-size:34px;text-align:left" id="top-lp-clock">' + (lastAuction.leftSec <= 0 ? '00:00' : fmtClock(lastAuction.leftSec)) + '</div></div>' +
+        '</div>' +
+        '<div class="lp-bar-wrap" style="flex:1 1 130px;min-width:110px"><div class="lp-bar' + (urgentLp ? ' urgent' : '') + '" id="top-lp-bar" style="width:' + pctLp + '%"></div></div>' +
+      '</div>' +
+      '<div class="lp-live-act">' +
+        '<button type="button" class="btn primary" id="top-lp-accept-btn" data-lp-strip="accept">Accept &amp; Buy (' + fmt(lastAuction.currentPrice) + ' Cr)</button>' +
+        '<button type="button" class="btn" data-lp-strip="toggle">' + (lastAuction.running ? '⏸ Pause 30s' : '▶ Start 30s') + '</button>' +
+        '<button type="button" class="btn" data-lp-strip="restart">↺ Restart</button>' +
+        '<button type="button" class="btn" data-lp-strip="normal">Normal Bid</button>' +
+      '</div>';
+  }
+
+  function renderAll() {
+    applyTheme();
+    renderPageVisibility();
+    renderProgress();
+    renderModeBar();
+    renderLastPersonStrip();
+    renderTabs();
+    renderBoard();
+    renderDesk();
+    renderTeams();
+    $('#results').textContent = resultsText();
+    renderSetupControls();
+    renderTVDisplay();
+    renderWinnerPage();
+    ensureContestLoop();
+    save();
+  }
+
+  /* ---------- actions ---------- */
+  var toastTimer;
+  function toast(text) {
+    var t = $('#toast');
+    t.firstElementChild.textContent = text;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 3200);
+  }
+  var reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var stacked = function () { return window.matchMedia && matchMedia('(max-width: 1119px)').matches; };
+  function scrollToEl(el) { if (el && el.scrollIntoView) el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); }
+
+  function selectLot(id, fromUser) {
+    var lot = lotView(id);
+    if (!lot) return;
+    if (ui.lotId !== id) { clearLastAuction(); resetLotSession(); }
+    ui.lotId = id;
+    ui.level = lot.level;
+    ui.team = null;
+    ui.amount = lot.base;
+    if (state.lastPersonMode && lackingTeams(lot.level).length === 1 && !state.sales[lot.id] && !state.passes[lot.id] && !(state.strictRounds && liveLevel() && lot.level !== liveLevel()) && lastAuction.lotId !== lot.id) {
+      activateLastAuction(lot, true);
+    }
+    renderAll();
+    if (fromUser && stacked()) scrollToEl($('#desk'));
+  }
+
+  function showLevel(level) {
+    clearLastAuction();
+    ui.level = level;
+    resetLotSession();
+    var open = unpassedOpenLots(level);
+    if (open.length) {
+      var revOpen = open.filter(function (l) { return state.revealed[l.id]; });
+      var target = revOpen[0] || open[0];
+      ui.lotId = target.id;
+      ui.team = null;
+      ui.amount = target.base;
+      if (state.lastPersonMode && lackingTeams(level).length === 1 && !(state.strictRounds && liveLevel() && level !== liveLevel())) {
+        activateLastAuction(target, true);
+      }
+    } else {
+      ui.lotId = state.order[level][0];
+      ui.team = null;
+      ui.amount = state.lots[ui.lotId].base;
+    }
+    renderAll();
+  }
+
+  function goToLiveRound() {
+    var live = liveLevel();
+    if (!live) { toast('All 3 rounds are complete!'); return; }
+    var open = unpassedOpenLots(live);
+    if (open.length) {
+      var rev = open.filter(function (l) { return state.revealed[l.id]; });
+      var pick = rev[0] || open[0];
+      state.revealed[pick.id] = true;
+      selectLot(pick.id, false);
+    } else {
+      showLevel(live);
+    }
+  }
+
+  function nextOpenLot() {
+    var cur = lotView(ui.lotId);
+    if (!cur) return;
+    if (tierClosed(cur.level)) {
+      var live = liveLevel();
+      if (live) { goToLiveRound(); return; }
+      renderAll();
+      return;
+    }
+    var open = unpassedOpenLots(cur.level);
+    if (!open.length) return;
+    var after = open.filter(function (l) { return l.pos > cur.pos; })[0] || open[0];
+    state.revealed[after.id] = true;
+    selectLot(after.id, false);
+  }
+
+  function sell() {
+    var v = validate();
+    if (!v.ok) return;
+    var lot = lotView(ui.lotId);
+    var soldTeam = ui.team;
+    delete state.passes[lot.id];
+    state.revealed[lot.id] = true;
+    state.sales[lot.id] = { team: soldTeam, price: v.amount };
+    ui.team = null;
+    ui.amount = lot.base;
+    resetLotSession();
+    if (state.lastPersonMode && lackingTeams(lot.level).length === 1 && maybeLaunchLastPersonForLevel(lot.level, true)) {
+      var nextLot = lotView(lastAuction.lotId);
+      toast(lot.name + ' sold to ' + state.teams[soldTeam] + '! Last Person Mode started for ' + state.teams[lastAuction.team] + ' on ' + nextLot.name + ' (' + fmt(lastAuction.openPrice) + ' Cr).');
+    } else if (tierClosed(lot.level)) {
+      toast(lot.name + ' sold to ' + state.teams[soldTeam] + '! ' + levelOf[lot.level].label + ' round closed.');
+    } else {
+      toast(lot.name + ' sold to ' + state.teams[soldTeam] + ' for ' + fmt(v.amount) + ' Cr');
+    }
+    renderAll();
+  }
+
+  function setAmount(n, refocusAct) {
+    ui.amount = Math.max(0, Math.floor(n));
+    pushBidLog(ui.team, ui.amount);
+    renderDesk();
+    renderTVDisplay();
+    if (refocusAct) {
+      var btn = $('#desk [data-act="' + refocusAct + '"]');
+      if (btn) btn.focus();
+    }
+  }
+
+  function setGroupCount(newCount) {
+    newCount = Math.max(2, Math.min(15, Math.floor(newCount)));
+    var highestSold = -1;
+    Object.keys(state.sales).forEach(function (id) {
+      if (state.sales[id].team > highestSold) highestSold = state.sales[id].team;
+    });
+    if (newCount <= highestSold) {
+      toast('Cannot reduce below ' + (highestSold + 1) + ' groups while Group ' + (highestSold + 1) + ' has sales.');
+      renderSetupControls();
+      return;
+    }
+    state.groupCount = newCount;
+    if (ui.team !== null && ui.team >= newCount) ui.team = null;
+    if (lastAuction.lotId && lackingTeams(lastAuction.level).length !== 1) clearLastAuction();
+    renderAll();
+  }
+
+  function reshuffleUnrevealed() {
+    var countMoved = 0;
+    LEVELS.forEach(function (lv) {
+      var fixed = [];
+      var unfixed = [];
+      state.order[lv.key].forEach(function (id) {
+        var isFixed = Boolean(state.sales[id]) || Boolean(state.passes[id]) || Boolean(state.revealed[id]);
+        if (isFixed) fixed.push(id);
+        else unfixed.push(id);
+      });
+      if (unfixed.length > 1) {
+        state.order[lv.key] = fixed.concat(shuffleArray(unfixed));
+        countMoved += unfixed.length;
+      }
+    });
+    if (countMoved === 0) toast('No unrevealed lots left to shuffle.');
+    else toast('Shuffled ' + countMoved + ' unrevealed lots.');
+    renderAll();
+  }
+
+  /* ---------- events ---------- */
+  $('#mode-blind').addEventListener('click', function () { state.blind = true; renderAll(); });
+  $('#mode-open').addEventListener('click', function () { state.blind = false; renderAll(); });
+  $('#mode-normal').addEventListener('click', function () { setLastPersonMode(false); });
+  $('#mode-last-person').addEventListener('click', function () { setLastPersonMode(true); });
+  $('#reshuffle-btn').addEventListener('click', reshuffleUnrevealed);
+
+  $('#sort-order').addEventListener('click', function () { ui.sort = 'order'; renderTeams(); });
+  $('#sort-rank').addEventListener('click', function () { ui.sort = 'rank'; renderTeams(); });
+
+  $('#tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-level]');
+    if (b) showLevel(b.getAttribute('data-level'));
+  });
+  $('#tabs').addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    var keys = LEVELS.map(function (l) { return l.key; });
+    var i = keys.indexOf(ui.level);
+    i = (i + (e.key === 'ArrowRight' ? 1 : keys.length - 1)) % keys.length;
+    showLevel(keys[i]);
+    var t = $('#tab-' + ui.level);
+    if (t) t.focus();
+  });
+
+  $('#board').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-lot]');
+    if (b) selectLot(b.getAttribute('data-lot'), true);
+  });
+
+  $('#desk').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]');
+    if (!b) return;
+    var act = b.getAttribute('data-act');
+    var lot = lotView(ui.lotId);
+    if (!lot) return;
+    var curAmt = Number.isInteger(ui.amount) ? ui.amount : lot.base;
+
+    if (act === 'reveal') {
+      state.revealed[lot.id] = true;
+      ui.amount = lot.base;
+      renderAll();
+    } else if (act === 'go-live') {
+      goToLiveRound();
+    } else if (act === 'team') {
+      ui.team = Number(b.getAttribute('data-team'));
+      if (!Number.isInteger(ui.amount) || ui.amount < lot.base) ui.amount = lot.base;
+      pushBidLog(ui.team, ui.amount);
+      renderDesk();
+      renderTeams();
+      renderTVDisplay();
+    } else if (act === 'delta') {
+      setAmount(curAmt + Number(b.getAttribute('data-d')));
+    } else if (act === 'step-up') {
+      setAmount(curAmt < lot.base ? lot.base : nextStepUp(curAmt), 'step-up');
+    } else if (act === 'step-up2') {
+      var baseStart = curAmt < lot.base ? lot.base : curAmt;
+      setAmount(nextStepUp(nextStepUp(baseStart)), 'step-up2');
+    } else if (act === 'step-down') {
+      setAmount(nextStepDown(curAmt, lot.base), 'step-down');
+    } else if (act === 'base') {
+      setAmount(lot.base, 'base');
+    } else if (act === 'max') {
+      if (ui.team === null) {
+        updateValidity();
+        toast('Pick a group first to jump to their max allowed bid.');
+      } else {
+        setAmount(Math.max(lot.base, maxBid(ui.team, lot.level)), 'max');
+      }
+    } else if (act === 'pass') {
+      if (!canPassInTier(lot.level)) { toast('Cannot pass: all remaining lots are needed.'); return; }
+      state.passes[lot.id] = true;
+      state.revealed[lot.id] = true;
+      toast(lot.name + ' passed (unsold).');
+      nextOpenLot();
+    } else if (act === 'unpass') {
+      delete state.passes[lot.id];
+      ui.team = null;
+      ui.amount = lot.base;
+      toast(lot.name + ' reopened for bidding.');
+      renderAll();
+    } else if (act === 'undo') {
+      delete state.sales[lot.id];
+      ui.team = null;
+      ui.amount = lot.base;
+      if (state.lastPersonMode && lackingTeams(lot.level).length === 1 && !(state.strictRounds && liveLevel() && lot.level !== liveLevel())) {
+        activateLastAuction(lot, false);
+      } else {
+        clearLastAuction();
+      }
+      toast('Sale undone: ' + lot.name + ' is open again.');
+      renderAll();
+    } else if (act === 'lp-accept') {
+      if (isLastAuctionActiveFor(lot)) finalizeLastAuction(lastAuction.currentPrice, false);
+    } else if (act === 'lp-toggle') {
+      if (lastAuction.running) stopLastAuctionClock();
+      else startLastAuctionClock();
+      renderAll();
+    } else if (act === 'lp-restart') {
+      activateLastAuction(lot, true);
+      renderAll();
+    } else if (act === 'lp-normal') {
+      setLastPersonMode(false);
+    } else if (act === 'lp-enable') {
+      setLastPersonMode(true);
+    } else if (act === 'next') {
+      nextOpenLot();
+    } else if (act === 'to-board') {
+      scrollToEl($('#left'));
+    }
+  });
+
+  $('#desk').addEventListener('input', function (e) {
+    if (e.target.id !== 'amount') return;
+    var n = parseInt(e.target.value, 10);
+    ui.amount = Number.isNaN(n) ? NaN : n;
+    updateValidity();
+    /* Also refresh over-max labels on team pills without blowing away input focus */
+    var lot = lotView(ui.lotId);
+    if (!lot) return;
+    var amtValid = Number.isInteger(ui.amount) ? ui.amount : lot.base;
+    document.querySelectorAll('#desk .pick').forEach(function (btn) {
+      var ti = Number(btn.getAttribute('data-team'));
+      var sub = btn.querySelector('.pick-sub');
+      if (!sub || btn.disabled) return;
+      var mx = maxBid(ti, lot.level);
+      var res = reserve(ti, lot.level);
+      var overBid = amtValid > mx;
+      sub.className = 'pick-sub' + (overBid ? ' over' : '');
+      sub.textContent = overBid
+        ? ('Over max (' + fmt(mx) + ')')
+        : (fmt(left(ti)) + ' left · max ' + fmt(mx) + (res ? ' (' + fmt(res) + ' res)' : ''));
+    });
+    updateTVLiveAmountDOM();
+  });
+
+  $('#desk').addEventListener('submit', function (e) {
+    e.preventDefault();
+    sell();
+  });
+
+  /* Setup panel events */
+  $('#cnt-6').addEventListener('click', function () { setGroupCount(6); });
+  $('#cnt-7').addEventListener('click', function () { setGroupCount(7); });
+  $('#group-count').addEventListener('change', function (e) {
+    setGroupCount(Number(e.target.value) || state.groupCount);
+  });
+
+  $('#team-names').addEventListener('input', function (e) {
+    var m = /^team-name-(\d+)$/.exec(e.target.id);
+    if (!m) return;
+    var i = Number(m[1]);
+    state.teams[i] = e.target.value.trim().slice(0, 26) || ('Group ' + (i + 1));
+    renderBoard();
+    renderDesk();
+    renderTeams();
+    $('#results').textContent = resultsText();
+    save();
+  });
+
+  $('#purse').addEventListener('change', function (e) {
+    var n = Math.floor(Number(e.target.value));
+    var mp = minPurse();
+    if (!(n >= mp)) {
+      n = Math.max(mp, state.purse);
+      toast('Starting credits cannot go below ' + fmt(mp) + ' Cr.');
+    }
+    state.purse = n;
+    e.target.value = n;
+    renderAll();
+  });
+
+  $('#leftover-mode').addEventListener('change', function (e) {
+    var v = e.target.value;
+    state.leftoverMode = (v === 'tiebreak' || v === 'bonus10') ? v : 'div25';
+    renderAll();
+  });
+
+  $('#strict-rounds').addEventListener('change', function (e) {
+    state.strictRounds = Boolean(e.target.checked);
+    renderAll();
+  });
+
+  $('#enforce-caps').addEventListener('change', function (e) {
+    state.enforceCaps = Boolean(e.target.checked);
+    renderAll();
+  });
+
+  /* Catalog editor */
+  renderCatalogEditor();
+  $('#catalog-editor').addEventListener('input', function (e) {
+    var id = e.target.getAttribute('data-cat-name');
+    if (id && state.lots[id]) {
+      state.lots[id].name = e.target.value.trim().slice(0, 80) || state.lots[id].name;
+      renderBoard(); renderDesk(); renderTeams(); $('#results').textContent = resultsText(); save();
+    }
+  });
+  $('#catalog-editor').addEventListener('change', function (e) {
+    var id = e.target.getAttribute('data-cat-vp');
+    if (id && state.lots[id]) {
+      var v = Math.floor(Number(e.target.value));
+      if (v > 0) {
+        state.lots[id].vp = v;
+        renderAll();
+      }
+    }
+  });
+  $('#restore-catalog').addEventListener('click', function () {
+    state.lots = buildDefaultLots();
+    renderCatalogEditor();
+    renderAll();
+    toast('Restored default 45 topics and VP values.');
+  });
+
+  function resetSalesAndReshuffle() {
+    clearLastAuction();
+    state.sales = {};
+    state.passes = {};
+    state.order = freshOrders();
+    state.revealed = {};
+    state.revealed[state.order.easy[0]] = true;
+    ui.team = null;
+    ui.level = 'easy';
+    ui.lotId = state.order.easy[0];
+    ui.amount = state.lots[ui.lotId].base;
+    ui.tvHold = false;
+    resetLotSession();
+    renderAll();
+    toast('Sales cleared and rounds freshly shuffled.');
+  }
+
+  function resetEverything() {
+    try { localStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ }
+    clearLastAuction();
+    stopContestLoop();
+    perfAnchor = null;
+    state = freshState();
+    ui.team = null;
+    ui.level = 'easy';
+    ui.lotId = state.order.easy[0];
+    ui.amount = state.lots[ui.lotId].base;
+    ui.sort = 'order';
+    ui.winSort = 'rank';
+    ui.tvView = 'stage';
+    ui.tvHold = false;
+    resetLotSession();
+    renderCatalogEditor();
+    renderAll();
+    toast('Everything reset to initial defaults.');
+  }
+
+  var resetTimer;
+  $('#reset').addEventListener('click', function (e) {
+    var b = e.currentTarget;
+    if (!b.classList.contains('armed')) {
+      b.classList.add('armed');
+      b.textContent = 'Click again to confirm reset';
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(function () {
+        b.classList.remove('armed');
+        b.textContent = 'Reset All Sales & Reshuffle';
+      }, 4000);
+      return;
+    }
+    clearTimeout(resetTimer);
+    b.classList.remove('armed');
+    b.textContent = 'Reset All Sales & Reshuffle';
+    resetSalesAndReshuffle();
+  });
+
+  var topResetTimer;
+  $('#reset-top-btn').addEventListener('click', function (e) {
+    var b = e.currentTarget;
+    if (!b.classList.contains('armed')) {
+      b.classList.add('armed');
+      b.textContent = 'Confirm Reset All?';
+      clearTimeout(topResetTimer);
+      topResetTimer = setTimeout(function () {
+        b.classList.remove('armed');
+        b.textContent = 'Reset All';
+      }, 4000);
+      return;
+    }
+    clearTimeout(topResetTimer);
+    b.classList.remove('armed');
+    b.textContent = 'Reset All';
+    resetEverything();
+  });
+
+  $('#copy').addEventListener('click', function () {
+    var text = resultsText();
+    function fallback() {
+      var r = document.createRange(); r.selectNodeContents($('#results'));
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      toast('Results selected. Press Ctrl+C to copy.');
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { toast('Results copied to clipboard'); }, fallback);
+      } else fallback();
+    } catch (e) { fallback(); }
+  });
+
+  $('#download-csv').addEventListener('click', function () {
+    var ranks = rankMap();
+    var csvCell = function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; };
+    var rows = [['Rank', 'Group', 'Project VP', 'Credit Bonus VP', 'Total VP', 'Credits Spent', 'Credits Left', 'Submitted Elapsed (90m)', 'Remaining Time (90m)', 'Easy Topic', 'Easy VP', 'Easy Price', 'Mid Topic', 'Mid VP', 'Mid Price', 'High Topic', 'High VP', 'High Price'].map(csvCell).join(',')];
+    rankedIndices().forEach(function (ti) {
+      var e = ownedLevel(ti, 'easy'), m = ownedLevel(ti, 'mid'), h = ownedLevel(ti, 'high');
+      var sub = state.contest.submissions[ti];
+      rows.push([
+        ranks[ti], state.teams[ti], projectVP(ti), fmtVP4(bonusVP(ti)), fmtVP4(totalVP(ti)), spent(ti), left(ti),
+        sub ? fmtMs4(sub.elapsedMs) : '', sub ? fmtMs4(sub.remainingMs) : '',
+        e ? e.name : '', e ? e.vp : '', e ? state.sales[e.id].price : '',
+        m ? m.name : '', m ? m.vp : '', m ? state.sales[m.id].price : '',
+        h ? h.name : '', h ? h.vp : '', h ? state.sales[h.id].price : ''
+      ].map(csvCell).join(','));
+    });
+    var blob = new Blob([rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'topic-auction-results.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast('CSV downloaded.');
+  });
+
+  /* TV Display modal & navigation */
+  var tvModal = $('#tv-modal');
+  function stepTVLot(delta) {
+    var lot = lotView(ui.lotId);
+    if (!lot) return;
+    var order = state.order[lot.level];
+    var targetIdx = (lot.pos - 1) + delta;
+    if (targetIdx < 0 || targetIdx >= order.length) return;
+    selectLot(order[targetIdx], false);
+  }
+  function updateTVLiveAmountDOM() {
+    var lot = lotView(ui.lotId);
+    if (!lot) return;
+    var amtValid = Number.isInteger(ui.amount) ? ui.amount : lot.base;
+    var v = validate();
+    var ro = $('#tv-bid-readout');
+    if (ro) ro.innerHTML = fmt(amtValid) + ' <span>Cr</span>';
+    var note = $('#tv-bid-note');
+    if (note) {
+      note.textContent = v.msg || 'Enter any bid or use increments below';
+      note.className = 'tv-bid-note ' + (v.tone || '');
+    }
+    var sb = $('#tv-sell-btn');
+    if (sb) {
+      sb.disabled = !v.ok;
+      sb.textContent = v.ok ? ('Sold · ' + fmt(v.amount) + ' Cr') : 'Sold';
+    }
+    var sd = $('#tv-step-down-btn');
+    if (sd) sd.textContent = '−' + stepDownFor(amtValid);
+    var su = $('#tv-step-up-btn');
+    if (su) su.textContent = '+' + stepUpFor(amtValid);
+    var nm = $('#tv-next-step-metric');
+    if (nm) nm.textContent = '+' + stepUpFor(amtValid) + ' Cr';
+    document.querySelectorAll('#tv-roster-list .tv-roster-item').forEach(function (btn) {
+      var ti = Number(btn.getAttribute('data-tv-team'));
+      var sub = btn.querySelector('.tv-roster-stat');
+      if (!sub || ownedLevel(ti, lot.level)) return;
+      var mx = maxBid(ti, lot.level);
+      if (mx < lot.base) return;
+      sub.textContent = amtValid > mx
+        ? ('Over max ' + fmt(mx) + ' (' + fmt(left(ti)) + ' left)')
+        : (fmt(left(ti)) + ' left · Max ' + fmt(mx));
+    });
+  }
+
+  $('#tv-btn').addEventListener('click', function () {
+    if (tvModal.showModal) {
+      tvModal.showModal();
+      renderTVDisplay();
+    }
+  });
+  tvModal.addEventListener('click', function (e) {
+    if (e.target === tvModal && tvModal.close) { stopTVTimer(); tvModal.close(); }
+  });
+  tvModal.addEventListener('close', stopTVTimer);
+  tvModal.addEventListener('keydown', function (e) {
+    var tag = e.target && e.target.tagName;
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); stepTVLot(-1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); stepTVLot(1); }
+    else if (e.key === '1') { e.preventDefault(); showLevel('easy'); }
+    else if (e.key === '2') { e.preventDefault(); showLevel('mid'); }
+    else if (e.key === '3') { e.preventDefault(); showLevel('high'); }
+    else if (e.key === 'r' || e.key === 'R') {
+      var lot = lotView(ui.lotId);
+      if (lot && !isRevealed(lot)) {
+        e.preventDefault();
+        state.revealed[lot.id] = true;
+        ui.amount = lot.base;
+        renderAll();
+      }
+    }
+  });
+
+  $('#tv-content').addEventListener('input', function (e) {
+    if (e.target.id !== 'tv-amount') return;
+    var n = parseInt(e.target.value, 10);
+    ui.amount = Number.isNaN(n) ? NaN : n;
+    updateTVLiveAmountDOM();
+    renderDesk();
+  });
+
+  $('#tv-content').addEventListener('submit', function (e) {
+    if (e.target.id === 'tv-bid-form') {
+      e.preventDefault();
+      sell();
+    }
+  });
+
+  $('#tv-content').addEventListener('click', function (e) {
+    var vwBtn = e.target.closest('[data-tv-view]');
+    if (vwBtn) { ui.tvView = vwBtn.getAttribute('data-tv-view'); renderTVDisplay(); return; }
+
+    var lvBtn = e.target.closest('[data-tv-level]');
+    if (lvBtn) { ui.tvView = 'stage'; showLevel(lvBtn.getAttribute('data-tv-level')); return; }
+
+    var lotBtn = e.target.closest('[data-tv-lot]');
+    if (lotBtn) { selectLot(lotBtn.getAttribute('data-tv-lot'), false); return; }
+
+    var bLotBtn = e.target.closest('[data-tv-board-lot]');
+    if (bLotBtn) { ui.tvView = 'stage'; selectLot(bLotBtn.getAttribute('data-tv-board-lot'), false); return; }
+
+    var teamBtn = e.target.closest('[data-tv-team]');
+    if (teamBtn && !teamBtn.disabled) {
+      var ti = Number(teamBtn.getAttribute('data-tv-team'));
+      ui.team = (ui.team === ti) ? null : ti;
+      if (ui.team !== null) pushBidLog(ui.team, Number.isInteger(ui.amount) ? ui.amount : lotView(ui.lotId).base);
+      renderAll();
+      return;
+    }
+
+    var actBtn = e.target.closest('[data-tv-act]');
+    if (!actBtn || actBtn.disabled) return;
+    var act = actBtn.getAttribute('data-tv-act');
+    var lot = lotView(ui.lotId);
+    if (!lot) return;
+    var curAmt = Number.isInteger(ui.amount) ? ui.amount : lot.base;
+
+    if (act === 'close') {
+      stopTVTimer();
+      if (tvModal.close) tvModal.close();
+    } else if (act === 'toggle-controls') {
+      ui.tvControls = !ui.tvControls;
+      renderTVDisplay();
+    } else if (act === 'toggle-blind') {
+      state.blind = !state.blind;
+      renderAll();
+    } else if (act === 'toggle-caps') {
+      state.enforceCaps = !state.enforceCaps;
+      renderAll();
+    } else if (act === 'reshuffle') {
+      reshuffleUnrevealed();
+    } else if (act === 'toggle-hold') {
+      ui.tvHold = !ui.tvHold;
+      renderTVDisplay();
+    } else if (act === 'prev-lot') {
+      stepTVLot(-1);
+    } else if (act === 'next-lot') {
+      stepTVLot(1);
+    } else if (act === 'reveal') {
+      state.revealed[lot.id] = true;
+      ui.amount = lot.base;
+      renderAll();
+    } else if (act === 'draw-next') {
+      nextOpenLot();
+    } else if (act === 'go-live') {
+      goToLiveRound();
+    } else if (act === 'step-up') {
+      ui.amount = curAmt < lot.base ? lot.base : nextStepUp(curAmt);
+      pushBidLog(ui.team, ui.amount);
+      renderAll();
+    } else if (act === 'step-down') {
+      ui.amount = nextStepDown(curAmt, lot.base);
+      pushBidLog(ui.team, ui.amount);
+      renderAll();
+    } else if (act === 'delta') {
+      ui.amount = Math.max(0, Math.floor(curAmt + Number(actBtn.getAttribute('data-d'))));
+      pushBidLog(ui.team, ui.amount);
+      renderAll();
+    } else if (act === 'base') {
+      ui.amount = lot.base;
+      pushBidLog(ui.team, ui.amount);
+      renderAll();
+    } else if (act === 'max') {
+      if (ui.team !== null) ui.amount = Math.max(lot.base, maxBid(ui.team, lot.level));
+      else if (state.enforceCaps) ui.amount = levelOf[lot.level].cap;
+      pushBidLog(ui.team, ui.amount);
+      renderAll();
+    } else if (act === 'undo-bid') {
+      if (ui.bidLog.length) {
+        ui.bidLog.pop();
+        var prev = ui.bidLog[ui.bidLog.length - 1];
+        if (prev) { ui.team = prev.team; ui.amount = prev.amount; }
+        else { ui.team = null; ui.amount = lot.base; }
+        renderAll();
+      }
+    } else if (act === 'timer-toggle') {
+      if (tvTimer.running) stopTVTimer();
+      else startTVTimer();
+      renderTVDisplay();
+    } else if (act === 'timer-set') {
+      stopTVTimer();
+      tvTimer.duration = Number(actBtn.getAttribute('data-d')) || 30;
+      tvTimer.left = tvTimer.duration;
+      renderTVDisplay();
+    } else if (act === 'timer-add') {
+      tvTimer.left += Number(actBtn.getAttribute('data-d')) || 10;
+      if (tvTimer.left > tvTimer.duration) tvTimer.duration = tvTimer.left;
+      syncTimerDOM();
+    } else if (act === 'callout') {
+      var c = actBtn.getAttribute('data-c') || '';
+      tvTimer.callout = (tvTimer.callout === c) ? '' : c;
+      renderTVDisplay();
+    } else if (act === 'sell') {
+      sell();
+    } else if (act === 'pass') {
+      if (canPassInTier(lot.level)) {
+        state.passes[lot.id] = true;
+        state.revealed[lot.id] = true;
+        nextOpenLot();
+      }
+    } else if (act === 'unpass') {
+      delete state.passes[lot.id];
+      ui.team = null;
+      ui.amount = lot.base;
+      renderAll();
+    } else if (act === 'undo') {
+      delete state.sales[lot.id];
+      ui.team = null;
+      ui.amount = lot.base;
+      if (state.lastPersonMode && lackingTeams(lot.level).length === 1 && !(state.strictRounds && liveLevel() && lot.level !== liveLevel())) {
+        activateLastAuction(lot, false);
+      } else {
+        clearLastAuction();
+      }
+      renderAll();
+    } else if (act === 'toggle-last-person') {
+      setLastPersonMode(!state.lastPersonMode);
+    } else if (act === 'lp-enable') {
+      setLastPersonMode(true);
+    } else if (act === 'lp-accept') {
+      if (isLastAuctionActiveFor(lot)) finalizeLastAuction(lastAuction.currentPrice, false);
+    } else if (act === 'lp-toggle') {
+      if (lastAuction.running) stopLastAuctionClock();
+      else startLastAuctionClock();
+      renderAll();
+    } else if (act === 'lp-restart') {
+      activateLastAuction(lot, true);
+      renderAll();
+    } else if (act === 'lp-normal') {
+      setLastPersonMode(false);
+    } else if (act === 'verify-sig') {
+      openSignatureModal();
+    }
+  });
+
+  /* Digital Signature & Verification (Built by Dante) */
+  var DANTE_CERT = {
+    author: 'Dante',
+    algorithm: 'ECDSA P-256 / SHA-256 (IEEE-P1363)',
+    fingerprint: '7812-CE4C-D9C7-49B2',
+    publicKeySpkiB64: 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEwldf3ISaowtPH/+l1iSda220S4i76ooCd7ZKDlkzGtH1xwhm3YVpyCwJ5834vXMAkccPZ1+fF4Qul45LXpUuLQ==',
+    signatureB64: 'drv0q+PPophtzke/0YzNDv7b5y+tHqvD6fejdTGZeQqXAZsdIBQzE0wEEwpMoyHbV6xnN5F9HfnjI5I0+8Ajlw=='
+  };
+
+  function canonicalSignaturePayload() {
+    var capsStr = LEVELS.map(function (l) { return l.base + '-' + l.cap; }).join('/');
+    var topicTotal = DEFAULT_CATALOG.easy.length + DEFAULT_CATALOG.mid.length + DEFAULT_CATALOG.high.length;
+    return 'TopicAuction|Author:' + DANTE_CERT.author + '|Caps:' + capsStr + '|Topics:' + topicTotal;
+  }
+
+  function b64ToBytes(b64) {
+    var bin = atob(b64);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function verifyDanteSignature(cb) {
+    var payload = canonicalSignaturePayload();
+    if (typeof crypto === 'undefined' || !crypto.subtle || typeof atob !== 'function' || typeof TextEncoder === 'undefined') {
+      cb({ ok: null, payload: payload, reason: 'Embedded Dante Seal present (WebCrypto requires http://localhost or https:// context).' });
+      return;
+    }
+    try {
+      var pubBytes = b64ToBytes(DANTE_CERT.publicKeySpkiB64);
+      var sigBytes = b64ToBytes(DANTE_CERT.signatureB64);
+      var msgBytes = new TextEncoder().encode(payload);
+      crypto.subtle.importKey('spki', pubBytes, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify'])
+        .then(function (key) {
+          return crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, sigBytes, msgBytes);
+        })
+        .then(function (valid) {
+          cb({ ok: Boolean(valid), payload: payload, reason: valid ? 'Verified Authentic via WebCrypto ECDSA P-256 / SHA-256' : 'Signature Mismatch (Content Modified)' });
+        })
+        .catch(function (err) {
+          cb({ ok: null, payload: payload, reason: 'Verification unavailable in this context: ' + (err && err.message ? err.message : 'blocked') });
+        });
+    } catch (e) {
+      cb({ ok: null, payload: payload, reason: 'Verification unavailable in this context.' });
+    }
+  }
+
+  function openSignatureModal() {
+    var modal = $('#sig-modal');
+    var body = $('#sig-modal-body');
+    if (body) {
+      body.innerHTML =
+        '<div><span class="label">Author</span><div><strong>' + esc(DANTE_CERT.author) + '</strong></div></div>' +
+        '<div><span class="label">Key Fingerprint</span><div>' + esc(DANTE_CERT.fingerprint) + '</div></div>' +
+        '<div><span class="label">Algorithm</span><div>' + esc(DANTE_CERT.algorithm) + '</div></div>' +
+        '<div><span class="label">Signed Manifest</span><div>' + esc(canonicalSignaturePayload()) + '</div></div>' +
+        '<div><span class="label">Public Key (SPKI)</span><div>' + esc(DANTE_CERT.publicKeySpkiB64) + '</div></div>' +
+        '<div><span class="label">Signature (IEEE-P1363)</span><div>' + esc(DANTE_CERT.signatureB64) + '</div></div>' +
+        '<div><span class="label">Verification Status</span><div id="sig-verify-result">Checking cryptographic signature…</div></div>';
+    }
+    if (modal && modal.showModal) modal.showModal();
+    verifyDanteSignature(function (res) {
+      var resEl = modal ? modal.querySelector('#sig-verify-result') : null;
+      var badge = $('#sig-status-badge');
+      if (res.ok === true) {
+        if (resEl) { resEl.textContent = '✓ ' + res.reason; resEl.style.color = 'var(--easy)'; resEl.style.fontWeight = '700'; }
+        if (badge) { badge.textContent = '✓ Verified · Dante'; badge.className = 'sig-pill verified'; }
+        toast('Signature Verified: Built by Dante (' + DANTE_CERT.fingerprint + ').');
+      } else if (res.ok === false) {
+        if (resEl) { resEl.textContent = '✕ ' + res.reason; resEl.style.color = 'var(--high)'; resEl.style.fontWeight = '700'; }
+        toast('Warning: Digital signature mismatch.');
+      } else {
+        if (resEl) { resEl.textContent = res.reason; resEl.style.color = 'var(--fg-2)'; }
+        toast('Digital Signature Sealed by Dante (' + DANTE_CERT.fingerprint + ').');
+      }
+    });
+  }
+
+  var verifyBtn = $('#verify-sig-btn');
+  if (verifyBtn) verifyBtn.addEventListener('click', openSignatureModal);
+  var sigModal = $('#sig-modal');
+  var closeSigBtn = $('#close-sig');
+  if (closeSigBtn && sigModal) closeSigBtn.addEventListener('click', function () { if (sigModal.close) sigModal.close(); });
+  if (sigModal) sigModal.addEventListener('click', function (e) { if (e.target === sigModal && sigModal.close) sigModal.close(); });
+
+  verifyDanteSignature(function (res) {
+    var badge = $('#sig-status-badge');
+    if (badge && res.ok === true) {
+      badge.textContent = '✓ Verified · Dante';
+      badge.className = 'sig-pill verified';
+    }
+  });
+
+  /* Rules modal */
+  var rulesModal = $('#rules-modal');
+  $('#rules-btn').addEventListener('click', function () {
+    if (rulesModal.showModal) rulesModal.showModal();
+  });
+  $('#close-rules').addEventListener('click', function () {
+    if (rulesModal.close) rulesModal.close();
+  });
+  rulesModal.addEventListener('click', function (e) {
+    if (e.target === rulesModal && rulesModal.close) rulesModal.close();
+  });
+
+  /* Full screen */
+  var fsBtn = $('#fs');
+  if (!document.fullscreenEnabled) fsBtn.hidden = true;
+  fsBtn.addEventListener('click', function () {
+    function nope() { toast('Full screen is not available in this view.'); }
+    try {
+      if (document.fullscreenElement) { document.exitFullscreen(); return; }
+      var p = document.documentElement.requestFullscreen();
+      if (p && p.catch) p.catch(nope);
+    } catch (e) { nope(); }
+  });
+
+  /* Page switching, 90m Contest Timer & Submissions */
+  $('#winner-page-btn').addEventListener('click', function () { setPage('winner'); });
+  $('#back-auction-btn').addEventListener('click', function () { setPage('auction'); });
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('hashchange', function () {
+      var target = (window.location.hash === '#winner') ? 'winner' : 'auction';
+      if (ui.page !== target) {
+        ui.page = target;
+        renderPageVisibility();
+        if (ui.page === 'winner') renderWinnerPage();
+      }
+    });
+  }
+
+  $('#contest-timer-strip').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-c90-act]');
+    if (!b) return;
+    var act = b.getAttribute('data-c90-act');
+    if (act === 'toggle') {
+      if (state.contest.running) pauseContestTimer();
+      else startContestTimer();
+    } else if (act === 'reset') {
+      resetContestTimer(false);
+    } else if (act === 'winner') {
+      setPage('winner');
+    }
+  });
+
+  $('#lp-live-strip').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-lp-strip]');
+    if (!b) return;
+    var act = b.getAttribute('data-lp-strip');
+    var lot = lotView(ui.lotId);
+    if (act === 'accept') {
+      if (lot && isLastAuctionActiveFor(lot)) finalizeLastAuction(lastAuction.currentPrice, false);
+    } else if (act === 'toggle') {
+      if (lastAuction.running) stopLastAuctionClock();
+      else startLastAuctionClock();
+      renderAll();
+    } else if (act === 'restart') {
+      if (lot) activateLastAuction(lot, true, lastAuction.team);
+      renderAll();
+    } else if (act === 'normal') {
+      setLastPersonMode(false);
+    }
+  });
+
+  $('#teams').addEventListener('click', function (e) {
+    var lpa = e.target.closest('[data-dash-lp-accept]');
+    if (lpa) {
+      var curL = lotView(ui.lotId);
+      if (curL && isLastAuctionActiveFor(curL)) finalizeLastAuction(lastAuction.currentPrice, false);
+      return;
+    }
+    var sb = e.target.closest('[data-dash-submit]');
+    if (sb) { submitGroup(Number(sb.getAttribute('data-dash-submit'))); return; }
+    var ub = e.target.closest('[data-dash-unsubmit]');
+    if (ub) { unsubmitGroup(Number(ub.getAttribute('data-dash-unsubmit'))); }
+  });
+
+  $('#winner-page').addEventListener('click', function (e) {
+    var sortB = e.target.closest('[data-win-sort]');
+    if (sortB) { ui.winSort = sortB.getAttribute('data-win-sort'); renderWinnerPage(); return; }
+
+    var subB = e.target.closest('[data-win-submit]');
+    if (subB) { submitGroup(Number(subB.getAttribute('data-win-submit'))); return; }
+
+    var unsubB = e.target.closest('[data-win-unsubmit]');
+    if (unsubB) { unsubmitGroup(Number(unsubB.getAttribute('data-win-unsubmit'))); return; }
+
+    var actB = e.target.closest('[data-win-act]');
+    if (!actB) return;
+    var act = actB.getAttribute('data-win-act');
+    if (act === 'back') setPage('auction');
+    else if (act === 'toggle-90') {
+      if (state.contest.running) pauseContestTimer();
+      else startContestTimer();
+    } else if (act === 'reset-90') {
+      resetContestTimer(false);
+    } else if (act === 'reset-subs') {
+      resetContestTimer(true);
+      toast('90m timer & group submissions cleared.');
+    } else if (act === 'verify-sig') {
+      openSignatureModal();
+    }
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

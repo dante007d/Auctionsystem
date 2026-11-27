@@ -1,0 +1,12 @@
+# Security & Keys (Never commit private keys)
+.keys/dante-private.pem
+*.pem
+
+# Dependencies & Build artifacts
+node_modules/
+.vercel/
+
+# OS and system files
+.DS_Store
+Thumbs.db
+desktop.ini
